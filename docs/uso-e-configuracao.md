@@ -3,26 +3,32 @@
 ## Compilar
 
 Dependências (nomes do Arch/Manjaro): `meson gtk3 gtk-layer-shell wayland
-wayland-protocols libx11 librsvg gettext`.
+wayland-protocols libx11 libxext librsvg gettext`. Para os testes de sessão:
+`xorg-server-xvfb dbus python`.
 
 ```sh
-meson setup build tabbed-dock --prefix=/usr     # -Dx11=disabled / -Dwayland=disabled opcionais
+meson setup build --prefix=/usr   # -Dx11=disabled / -Dwayland=disabled opcionais
 meson compile -C build
-meson test -C build                             # testes unitários do núcleo
+meson test -C build
+sudo meson install -C build
 ```
 
-Ou pelo Makefile do big-wm: `make tabbed-dock` e
-`make install-tabbed-dock DESTDIR=…`. O `pkgbuild/PKGBUILD` gera o pacote
-`big-wm-tabbed-dock` (x86_64) junto com os demais (arch=any).
+Com o prefixo padrão (`/usr/local`), o início automático iria para
+`/usr/local/etc/xdg/autostart`, que a sessão não lê; por isso o
+`--prefix=/usr`. O `pkgbuild/PKGBUILD` gera o pacote `big-wm-tabbed-dock`.
 
 ## O que é instalado
 
 | Caminho | Para quê |
 |---|---|
 | `/usr/bin/big-wm-tabbed-dock` | o dock |
+| `/usr/bin/big-wm-tabbed-dock-dockapp` | o controlador no Dock |
+| `/usr/bin/big-wm-appicons` | os appicons do Window Maker na sessão Wayland |
+| `/usr/share/applications/big-wm-tabbed-dock-dockapp.desktop` | o controlador, para o menu Dockapps |
+| `/usr/share/wlmaker/Dockapps.d/big-wm-tabbed-dock-dockapp.plist` | o menu do controlador pelo botão direito no wlmaker |
 | `/etc/xdg/autostart/big-wm-tabbed-dock.desktop` | início automático, `OnlyShowIn=WindowMaker;wlmaker;` (nunca em Plasma/XFCE/GNOME) |
 | `/usr/lib/systemd/user/app-big\x2dwm\x2dtabbed\x2ddock@autostart.service.d/big-wm.conf` | `Restart=on-failure`, `KillMode=process` |
-| `/usr/share/applications/big-wm-tabbed-dock-preferences.desktop` | "Preferências do Dock com Abas" (Buscar aplicativos; no menu raiz ela fica em Configurações, ver [preferências](../tabbed-dock-preferencias.md)) |
+| `/usr/share/applications/big-wm-tabbed-dock-preferences.desktop` | "Preferências do Dock com Abas" (Buscar aplicativos; no menu raiz ela fica em Configurações, ver [preferências](https://github.com/big-windowmaker/big-wm/blob/main/docs/tabbed-dock-preferencias.md)) |
 | `/usr/share/icons/hicolor/scalable/apps/big-wm-tabbed-dock.svg` | ícone do dock e das preferências (o `tabbed-dock.svg` do tema Window Maker em SVG) |
 | `/usr/share/locale/pt_BR/LC_MESSAGES/big-wm-tabbed-dock.mo` | tradução |
 
@@ -41,7 +47,7 @@ big-wm-tabbed-dock --dock-mode=none
 
 Também em Preferências › Inicialização ("Iniciar o Dock com Abas
 automaticamente" e "Iniciar o Dock clássico"; ver
-[tabbed-dock-preferencias.md](../tabbed-dock-preferencias.md)). Vale a partir do próximo login
+[tabbed-dock-preferencias.md](https://github.com/big-windowmaker/big-wm/blob/main/docs/tabbed-dock-preferencias.md)). Vale a partir do próximo login
 (no X11 o Window Maker lê `DisableDock` ao iniciar). O conteúdo do Dock
 clássico (`~/GNUstep/Defaults/WMState`, `~/.config/wlmaker/State.plist`) nunca
 é tocado. **Reverter tudo à mão**: `wdwrite WindowMaker DisableDock NO` e
@@ -149,7 +155,7 @@ depois da instalação o ícone não aparece nas abas novas.
 
 O instalador abre com a cara do Window Maker (barra de título do Window
 Maker, OneStepBack no GTK e QTStep no Calamares): ver
-[../aparencia.md](../aparencia.md#instalador-do-sistema-live).
+[aparencia.md](https://github.com/big-windowmaker/big-wm/blob/main/docs/aparencia.md#instalador-do-sistema-live).
 
 ## Desinstalar
 
@@ -174,7 +180,7 @@ Em Preferências > Monitor (ou `Monitor=` no arquivo):
 
 Monitores com a mesma geometria (saídas espelhadas pelo hardware) ou um
 monitor virtual que contém os outros recebem um só dock. Monitor ligado ou
-desligado: os docks são refeitos. Os atalhos globais (Super+1…9) ficam com
+desligado: os docks são refeitos. Os atalhos globais (Super+Alt+1…9) ficam com
 o dock do primeiro monitor. "Largura total" (`Alignment=fill`) vale em
 cada monitor.
 
