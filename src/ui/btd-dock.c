@@ -1419,10 +1419,11 @@ draw_tab_slot(BtdDock *dock, cairo_t *cr, Slot *s, gboolean active, gboolean hig
         btd_draw_tab(cr, p, s->rect.x, y, s->rect.width, h, active, highlighted, dir, slant_left, slant_right, l);
     if (l)
         g_object_unref(l);
-    /* where OPENSTEP puts them: 6 px from the left end, 4 px from the right */
+    /* glyph boxes where OPENSTEP puts its glyphs: 6 px from the left end,
+     * 4 px from the right */
     if (s->kind == SLOT_HIDE)
         btd_draw_arrow_glyph(cr, 6, s->rect.y + (s->rect.height - BTD_ARROW_GLYPH_H + 1) / 2,
-                             dock->prefs.edge == BTD_EDGE_BOTTOM, p->dark_mode || p->style == BTD_STYLE_MODERN);
+                             dock->prefs.edge == BTD_EDGE_BOTTOM);
     else if (s->kind == SLOT_ADD_TAB)
         btd_draw_document_glyph(cr, dock->width - 4 - BTD_DOCUMENT_GLYPH_W,
                                 s->rect.y + (s->rect.height - BTD_DOCUMENT_GLYPH_H + 1) / 2);

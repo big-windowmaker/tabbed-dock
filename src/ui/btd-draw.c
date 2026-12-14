@@ -720,8 +720,7 @@ typedef struct {
 
 /* One rectangle per pixel, one fill per ink. */
 static void
-draw_glyph(cairo_t *cr, int x, int y, const char *const *rows, int n_rows, const GlyphInk *inks, int n_inks,
-           gboolean mirrored)
+draw_glyph(cairo_t *cr, int x, int y, const char *const *rows, int n_rows, const GlyphInk *inks, int n_inks)
 {
     int width = (int)strlen(rows[0]);
     cairo_save(cr);
@@ -730,7 +729,7 @@ draw_glyph(cairo_t *cr, int x, int y, const char *const *rows, int n_rows, const
         for (int r = 0; r < n_rows; r++)
             for (int c = 0; c < width; c++)
                 if (rows[r][c] == inks[k].key)
-                    cairo_rectangle(cr, x + (mirrored ? width - 1 - c : c), y + r, 1, 1);
+                    cairo_rectangle(cr, x + c, y + r, 1, 1);
         cairo_set_source_rgba(cr, inks[k].r, inks[k].g, inks[k].b, inks[k].a);
         cairo_fill(cr);
     }
@@ -738,36 +737,42 @@ draw_glyph(cairo_t *cr, int x, int y, const char *const *rows, int n_rows, const
 }
 
 void
-btd_draw_arrow_glyph(cairo_t *cr, int x, int y, gboolean pointing_right, gboolean on_dark)
+btd_draw_arrow_glyph(cairo_t *cr, int x, int y, gboolean pointing_right)
 {
-    /* black above and white below the outline, both letting the tab show
-     * through; on a dark tab the two swap so the outline stays visible */
-    static const char *const rows[BTD_ARROW_GLYPH_H] = {
-        "......DD......", "......DLD.....", "......DL.D....", ".DDDDDDL..D...",
-        ".DLLLLLL...D..", ".DL.........D.", ".DL........D.L", ".DDDDDD...D.L.",
-        "..LLLLDL.D.L..", "......DLD.L...", "......DD.L....", ".......LL.....",
+    /* raised arrow lit from the top left, as the tab bevels: one table per
+     * direction, since a mirror would light it from the right */
+    static const char *const right[BTD_ARROW_GLYPH_H] = {
+        "......L.....", "......LL....", "......LFL...", "......LFFL..",
+        "LLLLLLLFFFL.", "LFFFFFFFFFFL", "LFFFFFFFFFFD", "LDDDDDLFFFD.",
+        "......LFFD..", "......LFD...", "......LD....", "......D.....",
     };
-    static const GlyphInk inks[] = { { 'D', 0, 0, 0, 0.85 }, { 'L', 1, 1, 1, 0.85 } };
-    static const GlyphInk dark_inks[] = { { 'D', 1, 1, 1, 0.85 }, { 'L', 0, 0, 0, 0.85 } };
-    draw_glyph(cr, x, y, rows, BTD_ARROW_GLYPH_H, on_dark ? dark_inks : inks, G_N_ELEMENTS(inks), !pointing_right);
+    static const char *const left[BTD_ARROW_GLYPH_H] = {
+        ".....L......", "....LD......", "...LFD......", "..LFFD......",
+        ".LFFFLLLLLLL", "LFFFFFFFFFFD", "DFFFFFFFFFFD", ".DFFFDDDDDDD",
+        "..DFFD......", "...DFD......", "....DD......", ".....D......",
+    };
+    static const GlyphInk inks[] = { { 'F', 1, 1, 1, 0.35 }, { 'L', 1, 1, 1, 0.9 }, { 'D', 0, 0, 0, 0.85 } };
+    draw_glyph(cr, x, y, pointing_right ? right : left, BTD_ARROW_GLYPH_H, inks, G_N_ELEMENTS(inks));
 }
 
 void
 btd_draw_document_glyph(cairo_t *cr, int x, int y)
 {
+    /* a page of text with its top right corner folded over */
     static const char *const rows[BTD_DOCUMENT_GLYPH_H] = {
-        "ggggggggggggggg.", "gWWWWWWWWWWWWWKh", "gWWWWWWWWWWWWWKh", "gWWKpqrpKssWWWKh",
-        "gWWWWWWWWWWWWWKh", "gWWKpssprsppWWKh", "gWWWWWWWWWWWWWKh", "gWWKqrpssKpWWWKh",
-        "gWWWWWWWWWWWWWKh", "gWWKspprppWWWWKh", "gWWWWWWWWWWWWWKh", "gWWKpprpssKpWWKh",
-        "gWWWWWWWWWWWWWKh", "gWWWWWWWWWWWWWKh", "gKKKKKKKKKKKKKKh", ".hhhhhhhhhhhhhhh",
+        ".KKKKKKKKK......", ".KWWWWWWWKK.....", ".KWtttttWKfK....", ".KWWWWWWWKffK...",
+        ".KWWWWWWWKKKKKh.", ".KWWWWWWWWWWWKh.", ".KWtttttttWWWKh.", ".KWWWWWWWWWWWKh.",
+        ".KWttttttWWWWKh.", ".KWWWWWWWWWWWKh.", ".KWttttWWWWWWKh.", ".KWWWWWWWWWWWKh.",
+        ".KWtttttttWWWKh.", ".KWWWWWWWWWWWKh.", ".KKKKKKKKKKKKKh.", "..hhhhhhhhhhhhh.",
     };
     static const GlyphInk inks[] = {
-        { 'g', 0x55 / 255.0, 0x55 / 255.0, 0x55 / 255.0, 1 }, { 'W', 1, 1, 1, 1 },
-        { 'K', 0, 0, 0, 1 },                                   { 'h', 0, 0, 0, 0.33 },
-        { 'p', 0x66 / 255.0, 0x11 / 255.0, 0x88 / 255.0, 1 }, { 'q', 0x55 / 255.0, 0x11 / 255.0, 0x77 / 255.0, 1 },
-        { 'r', 0xdd / 255.0, 0xbb / 255.0, 0xdd / 255.0, 1 }, { 's', 0xaa / 255.0, 0x66 / 255.0, 0xdd / 255.0, 1 },
+        { 'K', 0, 0, 0, 1 },
+        { 'W', 1, 1, 1, 1 },
+        { 'f', 0xc8 / 255.0, 0xc8 / 255.0, 0xc8 / 255.0, 1 },
+        { 't', 0x7a / 255.0, 0x7a / 255.0, 0x7a / 255.0, 1 },
+        { 'h', 0, 0, 0, 0.3 },
     };
-    draw_glyph(cr, x, y, rows, BTD_DOCUMENT_GLYPH_H, inks, G_N_ELEMENTS(inks), FALSE);
+    draw_glyph(cr, x, y, rows, BTD_DOCUMENT_GLYPH_H, inks, G_N_ELEMENTS(inks));
 }
 
 void

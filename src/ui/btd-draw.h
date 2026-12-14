@@ -87,12 +87,12 @@ void btd_draw_beta_tab(cairo_t *cr, const BtdPalette *p, double x, double y, dou
                        gboolean outer_edges, PangoLayout *label);
 void btd_draw_beta_shelf(cairo_t *cr, const BtdPalette *p, double x, double y, double w, double h, double gap_x,
                          double gap_w, BtdTabDirection dir, gboolean edges);
-/* Glyphs of the two end pieces, copied pixel for pixel from OPENSTEP 4.0: an
- * embossed arrow and a page of text, drawn 1:1 with (x, y) their top-left. */
+/* Glyphs of the two end pieces, pixel art drawn 1:1 with (x, y) their
+ * top-left: a raised arrow and a page of text. */
 #define BTD_ARROW_GLYPH_H 12
 #define BTD_DOCUMENT_GLYPH_W 16
 #define BTD_DOCUMENT_GLYPH_H 16
-void btd_draw_arrow_glyph(cairo_t *cr, int x, int y, gboolean pointing_right, gboolean on_dark);
+void btd_draw_arrow_glyph(cairo_t *cr, int x, int y, gboolean pointing_right);
 void btd_draw_document_glyph(cairo_t *cr, int x, int y);
 /* sunken frame behind the icon of the focused application (no tiles) */
 void btd_draw_selection_well(cairo_t *cr, const BtdPalette *p, double x, double y, double w, double h);

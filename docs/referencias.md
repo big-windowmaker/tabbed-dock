@@ -5,9 +5,8 @@ Separação estrita entre **fato documentado** (com fonte) e **interpretação**
 (<https://www.youtube.com/watch?v=WyxByfhT1F0>, título "OPENSTEP 4.0 Demo,
 Part 1") não pôde ser assistido por quem implementou; só textos e o código do
 GNUstep foram consultados. Depois, um quadro do vídeo fornecido pelo dono do
-projeto serviu para medir cores e geometria das abas, e dele foram reproduzidos
-pixel a pixel os glifos da seta e do documento das pontas da fileira (ver
-[CREDITS.md](../CREDITS.md)). Nenhuma outra imagem de terceiros foi copiada.
+projeto serviu para medir cores e geometria das abas. Nenhuma imagem de
+terceiros é usada: os glifos da seta e do documento são desenho próprio.
 
 ## OPENSTEP 4.0 pré-lançamento — a prateleira com abas
 
@@ -47,7 +46,7 @@ pixel a pixel os glifos da seta e do documento das pontas da fileira (ver
 | Documents / Recycler | fato | não recriados: a aba Documentos e o gerenciador de arquivos cobrem o uso; Recycler não existe no Window Maker |
 | Largura | a tela toda (imagem de referência fornecida pelo usuário, quadro do vídeo do 4.0 beta) | de ponta a ponta por padrão; centro/esquerda/direita opcionais |
 | Abas | quatro abas de mesma largura dividindo a tela, trapézios com cantos superiores arredondados, borda esquerda clara e direita escura; a selecionada com a cor da prateleira, as outras verde-azuladas (#4a7f8a, medida na imagem); linha branca no lado iluminado e preta no da sombra; a lateral preta anda 1 px a cada 3, a branca um pouco mais deitada; fileira de 23 px, rótulos em Helvetica Bold 12 | igual, desenhado em cairo; as abas se tocam só na base e deixam fendas em V mostrando a área de trabalho, como na imagem |
-| Botões das pontas | seta à esquerda e um pequeno documento à direita da fileira de abas | glifos reproduzidos pixel a pixel do quadro de referência, no tamanho original; seta = recolher a prateleira até o ponteiro tocar a borda; documento = nova aba (a função original não é documentada: interpretação) |
+| Botões das pontas | seta à esquerda e um pequeno documento à direita da fileira de abas | glifos próprios em pixel art, na mesma área dos da referência (seta em relevo, página com o canto dobrado); seta = recolher a prateleira até o ponteiro tocar a borda; documento = nova aba (a função original não é documentada: interpretação) |
 | Corpo | mármore cinza claro (~#a6a6a6), ícones sem ladrilho com o nome embaixo, espalhados pela largura | mármore procedural (ruído + veios finos, gerado uma vez), ícones com nome em células de largura fixa, alinhados à esquerda |
 
 A data "OPENSTEP 4.0 beta de 1996" que circula não bate com as fontes: o build
