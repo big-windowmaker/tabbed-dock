@@ -2,7 +2,6 @@
 #include "btd-wmattrs.h"
 
 #include <glib/gstdio.h>
-#include <string.h>
 
 typedef struct {
     char *dir;

@@ -19,8 +19,19 @@ jobs:
     steps:
       - name: Preparar ambiente de build
         run: |
-          pacman -Syu --noconfirm --needed base-devel git meson gettext gtk3 gtk-layer-shell \
-            wayland wayland-protocols libx11 libxext librsvg xorg-server-xvfb dbus desktop-file-utils
+          # O pacman baixa o .sig só do espelho que serviu o pacote, sem passar
+          # ao próximo da mirrorlist: um espelho que trava ali derruba a
+          # transação. O que já baixou fica no cache, então repetir sai barato.
+          for attempt in 1 2 3; do
+            pacman -Syu --noconfirm --needed base-devel git meson gettext gtk3 gtk-layer-shell \
+              wayland wayland-protocols libx11 libxext librsvg xorg-server-xvfb xdotool dbus desktop-file-utils \
+              && break
+            if [ "$attempt" -eq 3 ]; then
+              echo "::error::pacman falhou em 3 tentativas"
+              exit 1
+            fi
+            sleep 20
+          done
           id builder >/dev/null 2>&1 || useradd -m builder
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

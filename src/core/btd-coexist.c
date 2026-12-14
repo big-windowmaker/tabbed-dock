@@ -3,7 +3,6 @@
 
 #include <errno.h>
 #include <glib/gstdio.h>
-#include <string.h>
 
 #define TABBED_AUTOSTART "big-wm-tabbed-dock.desktop"
 #define WAYLAND_DOCK_AUTOSTART "big-wm-wayland-dock.desktop"

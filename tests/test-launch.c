@@ -2,7 +2,6 @@
 #include "btd-launch.h"
 
 #include <glib/gstdio.h>
-#include <unistd.h>
 
 static char *tmpdir;
 

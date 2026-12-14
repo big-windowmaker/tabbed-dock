@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-wm-tabbed-dock\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-09 23:54-0300\n"
+"POT-Creation-Date: 2026-12-14 00:36-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -34,65 +34,84 @@ msgstr ""
 msgid "Temporary"
 msgstr ""
 
-#: src/ui/btd-app.c:335
+#: src/ui/btd-about.c:34 src/ui/btd-app.c:379 src/ui/btd-dock.c:592
+#: src/ui/btd-dock.c:607 src/ui/btd-prefs.c:311 src/dockapp/btd-dockapp.c:709
+#: src/dockapp/btd-dockapp.c:1031
+msgid "Tabbed Dock"
+msgstr ""
+
+#: src/ui/btd-about.c:38
+msgid ""
+"A horizontal dock with tabs for Window Maker (X11) and wlmaker (Wayland), "
+"after the shelf of OPENSTEP 4.0 beta, and its controller on the Dock.\n"
+"Part of Big WindowMaker."
+msgstr ""
+
+#: src/ui/btd-about.c:43
+msgid "Repository on GitHub"
+msgstr ""
+
+#: src/ui/btd-about.c:44
+msgid "Maintainers of Big WindowMaker"
+msgstr ""
+
+#: src/ui/btd-about.c:45
+msgid "Special thanks"
+msgstr ""
+
+#: src/ui/btd-app.c:342
 #, c-format
 msgid "Dock mode set to “%s”; it takes effect at the next login.\n"
 msgstr ""
 
-#: src/ui/btd-app.c:372 src/ui/btd-dock.c:580 src/ui/btd-dock.c:595
-#: src/ui/btd-prefs.c:311 src/dockapp/btd-dockapp.c:823
-#: src/dockapp/btd-dockapp.c:846 src/dockapp/btd-dockapp.c:1155
-msgid "Tabbed Dock"
-msgstr ""
-
-#: src/ui/btd-app.c:388
+#: src/ui/btd-app.c:395
 msgid "Select a tab: next, prev, a number (1…) or a tab id"
 msgstr ""
 
-#: src/ui/btd-app.c:389
+#: src/ui/btd-app.c:396
 msgid "Open the preferences window"
 msgstr ""
 
-#: src/ui/btd-app.c:390
+#: src/ui/btd-app.c:397
 msgid "Reload the configuration file"
 msgstr ""
 
-#: src/ui/btd-app.c:391
+#: src/ui/btd-app.c:398
 msgid "Quit the running dock"
 msgstr ""
 
-#: src/ui/btd-app.c:393
+#: src/ui/btd-app.c:400
 msgid "Choose the docks of the session: classic, tabbed, both, none or status"
 msgstr ""
 
-#: src/ui/btd-app.c:394
+#: src/ui/btd-app.c:401
 msgid "Use another configuration file"
 msgstr ""
 
-#: src/ui/btd-app.c:395
+#: src/ui/btd-app.c:402
 msgid "Print the dock state (for tests)"
 msgstr ""
 
-#: src/ui/btd-app.c:397
+#: src/ui/btd-app.c:404
 msgid "Print the version"
 msgstr ""
 
-#: src/ui/btd-app.c:404
+#: src/ui/btd-app.c:411
 msgid "Horizontal tabbed application dock for Window Maker and wlmaker."
 msgstr ""
 
 #: src/ui/btd-control.c:47 src/ui/btd-prefs.c:53
-#: src/dockapp/btd-dockapp-state.c:241 src/dockapp/btd-dockapp-state.c:273
+#: src/dockapp/btd-dockapp-state.c:278 src/dockapp/btd-dockapp-state.c:310
 msgid "Primary monitor"
 msgstr ""
 
 #: src/ui/btd-control.c:50 src/ui/btd-prefs.c:54
-#: src/dockapp/btd-dockapp-state.c:243 src/dockapp/btd-dockapp-state.c:274
+#: src/dockapp/btd-dockapp-state.c:280 src/dockapp/btd-dockapp-state.c:311
 msgid "All monitors, mirrored"
 msgstr ""
 
 #: src/ui/btd-control.c:53 src/ui/btd-prefs.c:55
-#: src/dockapp/btd-dockapp-state.c:245 src/dockapp/btd-dockapp-state.c:275
+#: src/dockapp/btd-dockapp-state.c:282 src/dockapp/btd-dockapp-state.c:312
 msgid "All monitors, each with its own windows"
 msgstr ""
 
@@ -104,72 +123,72 @@ msgstr ""
 msgid "Separator"
 msgstr ""
 
-#: src/ui/btd-dock.c:392
+#: src/ui/btd-dock.c:404
 #, c-format
 msgid "Could not open “%s”"
 msgstr ""
 
-#: src/ui/btd-dock.c:593 src/ui/btd-dock.c:607 src/ui/btd-dock-menu.c:191
+#: src/ui/btd-dock.c:605 src/ui/btd-dock.c:619 src/ui/btd-dock-menu.c:191
 #: src/ui/btd-dock-menu.c:413 src/ui/btd-prefs.c:180 src/ui/btd-prefs.c:203
 #: src/ui/btd-trash.c:260
 msgid "_Cancel"
 msgstr ""
 
-#: src/ui/btd-dock.c:608
+#: src/ui/btd-dock.c:620
 msgid "_OK"
 msgstr ""
 
-#: src/ui/btd-dock.c:776 src/ui/btd-dock.c:1482
+#: src/ui/btd-dock.c:802 src/ui/btd-dock.c:1540
 msgid "Drop applications, files or folders here"
 msgstr ""
 
-#: src/ui/btd-dock.c:1476 src/ui/btd-dock.c:1798 src/ui/btd-dock-menu.c:750
+#: src/ui/btd-dock.c:1534 src/ui/btd-dock.c:1869 src/ui/btd-dock-menu.c:751
 #: src/ui/btd-trash.c:265
 msgid "Trash"
 msgstr ""
 
-#: src/ui/btd-dock.c:1657 src/ui/btd-dock-menu.c:281
+#: src/ui/btd-dock.c:1728 src/ui/btd-dock-menu.c:281
 msgid "New Tab"
 msgstr ""
 
-#: src/ui/btd-dock.c:1657 src/ui/btd-dock-menu.c:281
+#: src/ui/btd-dock.c:1728 src/ui/btd-dock-menu.c:281
 msgid "Name of the new tab:"
 msgstr ""
 
-#: src/ui/btd-dock.c:1800
+#: src/ui/btd-dock.c:1871
 msgid "Empty"
 msgstr ""
 
-#: src/ui/btd-dock.c:1802
+#: src/ui/btd-dock.c:1873
 #, c-format
 msgid "%u item"
 msgid_plural "%u items"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/ui/btd-dock.c:1807
+#: src/ui/btd-dock.c:1878
 msgid "New tab"
 msgstr ""
 
-#: src/ui/btd-dock.c:1809
+#: src/ui/btd-dock.c:1880
 msgid "Hide the shelf (it comes back when the pointer touches the edge)"
 msgstr ""
 
-#: src/ui/btd-dock.c:1816
+#: src/ui/btd-dock.c:1887
 #, c-format
 msgid "%u window"
 msgid_plural "%u windows"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/ui/btd-dock.c:2028
+#: src/ui/btd-dock.c:2099
 #, c-format
 msgid ""
 "The file %s was damaged and has been kept aside with the suffix “.broken”. "
 "The last good copy (or the default tabs) is being used."
 msgstr ""
 
-#: src/ui/btd-dock.c:2031
+#: src/ui/btd-dock.c:2102
 msgid "Dock configuration recovered"
 msgstr ""
 
@@ -220,8 +239,8 @@ msgstr ""
 msgid "Choose an Icon"
 msgstr ""
 
-#: src/ui/btd-dock-menu.c:192 src/ui/btd-dock-menu.c:733
-#: src/ui/btd-dock-menu.c:752 src/ui/btd-prefs.c:203
+#: src/ui/btd-dock-menu.c:192 src/ui/btd-dock-menu.c:734
+#: src/ui/btd-dock-menu.c:753 src/ui/btd-prefs.c:203
 msgid "_Open"
 msgstr ""
 
@@ -320,149 +339,153 @@ msgstr ""
 msgid "Add Folders"
 msgstr ""
 
-#: src/ui/btd-dock-menu.c:513
+#: src/ui/btd-dock-menu.c:514
 msgid "_Full Screen"
 msgstr ""
 
-#: src/ui/btd-dock-menu.c:518
+#: src/ui/btd-dock-menu.c:519
 msgid "Ma_ximized"
 msgstr ""
 
-#: src/ui/btd-dock-menu.c:525
+#: src/ui/btd-dock-menu.c:526
 msgid "Mi_nimize"
 msgstr ""
 
-#: src/ui/btd-dock-menu.c:531
+#: src/ui/btd-dock-menu.c:532
 msgid "Close _Window"
 msgstr ""
 
-#: src/ui/btd-dock-menu.c:563
+#: src/ui/btd-dock-menu.c:564
 msgid "_Show"
 msgstr ""
 
-#: src/ui/btd-dock-menu.c:581
+#: src/ui/btd-dock-menu.c:582
 msgid "(this session cannot switch to a given window)"
 msgstr ""
 
-#: src/ui/btd-dock-menu.c:619
+#: src/ui/btd-dock-menu.c:620
 msgid "_Minimize All"
 msgstr ""
 
-#: src/ui/btd-dock-menu.c:620
+#: src/ui/btd-dock-menu.c:621
 msgid "Res_tore All"
 msgstr ""
 
-#: src/ui/btd-dock-menu.c:623
+#: src/ui/btd-dock-menu.c:624
 msgid "_Close All Windows"
 msgstr ""
 
-#: src/ui/btd-dock-menu.c:632
+#: src/ui/btd-dock-menu.c:633
 msgid "_New Tab…"
 msgstr ""
 
-#: src/ui/btd-dock-menu.c:633
+#: src/ui/btd-dock-menu.c:634
 msgid "Re_name Tab…"
 msgstr ""
 
-#: src/ui/btd-dock-menu.c:634
+#: src/ui/btd-dock-menu.c:635
 msgid "Move Tab _Left"
 msgstr ""
 
-#: src/ui/btd-dock-menu.c:635
+#: src/ui/btd-dock-menu.c:636
 msgid "Move Tab _Right"
 msgstr ""
 
-#: src/ui/btd-dock-menu.c:637
+#: src/ui/btd-dock-menu.c:638
 msgid "Restore _Default Contents…"
 msgstr ""
 
-#: src/ui/btd-dock-menu.c:638
+#: src/ui/btd-dock-menu.c:639
 msgid "Remove All _Shortcuts…"
 msgstr ""
 
-#: src/ui/btd-dock-menu.c:639
+#: src/ui/btd-dock-menu.c:640
 msgid "_Delete Tab…"
 msgstr ""
 
-#: src/ui/btd-dock-menu.c:717
+#: src/ui/btd-dock-menu.c:718
 msgid "_Remove Separator"
 msgstr ""
 
-#: src/ui/btd-dock-menu.c:728 src/ui/btd-dock-menu.c:763
+#: src/ui/btd-dock-menu.c:729 src/ui/btd-dock-menu.c:764
 msgid "New _Window"
 msgstr ""
 
-#: src/ui/btd-dock-menu.c:728
+#: src/ui/btd-dock-menu.c:729
 msgid "_Launch"
 msgstr ""
 
-#: src/ui/btd-dock-menu.c:735
+#: src/ui/btd-dock-menu.c:736
 msgid "Open Containing _Folder"
 msgstr ""
 
-#: src/ui/btd-dock-menu.c:739
+#: src/ui/btd-dock-menu.c:740
 msgid "_Move to Tab"
 msgstr ""
 
-#: src/ui/btd-dock-menu.c:740
+#: src/ui/btd-dock-menu.c:741
 msgid "Cop_y to Tab"
 msgstr ""
 
-#: src/ui/btd-dock-menu.c:741
+#: src/ui/btd-dock-menu.c:742
 msgid "Re_name…"
 msgstr ""
 
-#: src/ui/btd-dock-menu.c:742
+#: src/ui/btd-dock-menu.c:743
 msgid "Change _Icon…"
 msgstr ""
 
-#: src/ui/btd-dock-menu.c:744
+#: src/ui/btd-dock-menu.c:745
 msgid "Reset Ico_n"
 msgstr ""
 
-#: src/ui/btd-dock-menu.c:745
+#: src/ui/btd-dock-menu.c:746
 msgid "Insert _Separator Before"
 msgstr ""
 
-#: src/ui/btd-dock-menu.c:747
+#: src/ui/btd-dock-menu.c:748
 msgid "_Remove from Dock"
 msgstr ""
 
-#: src/ui/btd-dock-menu.c:753
+#: src/ui/btd-dock-menu.c:754
 msgid "_Empty Trash…"
 msgstr ""
 
-#: src/ui/btd-dock-menu.c:768
+#: src/ui/btd-dock-menu.c:769
 #, c-format
 msgid "_Keep in “%s”"
 msgstr ""
 
-#: src/ui/btd-dock-menu.c:771
+#: src/ui/btd-dock-menu.c:772
 msgid "Add to _Tab"
 msgstr ""
 
-#: src/ui/btd-dock-menu.c:774
+#: src/ui/btd-dock-menu.c:775
 msgid "Add _Application…"
 msgstr ""
 
-#: src/ui/btd-dock-menu.c:775
+#: src/ui/btd-dock-menu.c:776
 msgid "Add _Files…"
 msgstr ""
 
-#: src/ui/btd-dock-menu.c:776
+#: src/ui/btd-dock-menu.c:777
 msgid "Add F_olders…"
 msgstr ""
 
-#: src/ui/btd-dock-menu.c:777
+#: src/ui/btd-dock-menu.c:778
 msgid "Add _Separator"
 msgstr ""
 
-#: src/ui/btd-dock-menu.c:782
+#: src/ui/btd-dock-menu.c:783
 msgid "Restore Default _Tabs…"
 msgstr ""
 
-#: src/ui/btd-dock-menu.c:783 src/dockapp/btd-dockapp.c:854
+#: src/ui/btd-dock-menu.c:784 src/dockapp/btd-dockapp.c:717
 msgid "_Preferences…"
+msgstr ""
+
+#: src/ui/btd-dock-menu.c:785
+msgid "_About the Tabbed Dock"
 msgstr ""
 
 #: src/ui/btd-prefs.c:166
@@ -531,11 +554,11 @@ msgstr ""
 msgid "Position"
 msgstr ""
 
-#: src/ui/btd-prefs.c:321 src/dockapp/btd-dockapp-state.c:196
+#: src/ui/btd-prefs.c:321 src/dockapp/btd-dockapp-state.c:233
 msgid "Bottom"
 msgstr ""
 
-#: src/ui/btd-prefs.c:321 src/dockapp/btd-dockapp-state.c:196
+#: src/ui/btd-prefs.c:321 src/dockapp/btd-dockapp-state.c:233
 msgid "Top"
 msgstr ""
 
@@ -543,11 +566,11 @@ msgstr ""
 msgid "Centre"
 msgstr ""
 
-#: src/ui/btd-prefs.c:322 src/dockapp/btd-dockapp-state.c:187
+#: src/ui/btd-prefs.c:322 src/dockapp/btd-dockapp-state.c:224
 msgid "Left"
 msgstr ""
 
-#: src/ui/btd-prefs.c:322 src/dockapp/btd-dockapp-state.c:185
+#: src/ui/btd-prefs.c:322 src/dockapp/btd-dockapp-state.c:222
 msgid "Right"
 msgstr ""
 
@@ -579,7 +602,7 @@ msgstr ""
 msgid "Hide _delay (ms):"
 msgstr ""
 
-#: src/ui/btd-prefs.c:339 src/dockapp/btd-dockapp-state.c:460
+#: src/ui/btd-prefs.c:339 src/dockapp/btd-dockapp-state.c:497
 msgid "Appearance"
 msgstr ""
 
@@ -588,11 +611,11 @@ msgstr ""
 msgid "Classic (OPENSTEP 4.0 beta)"
 msgstr ""
 
-#: src/ui/btd-prefs.c:341 src/dockapp/btd-dockapp-state.c:204
+#: src/ui/btd-prefs.c:341 src/dockapp/btd-dockapp-state.c:241
 msgid "Modern"
 msgstr ""
 
-#: src/ui/btd-prefs.c:341 src/dockapp/btd-dockapp-state.c:206
+#: src/ui/btd-prefs.c:341 src/dockapp/btd-dockapp-state.c:243
 msgid "Window Maker tiles"
 msgstr ""
 
@@ -686,166 +709,160 @@ msgstr[1] ""
 msgid "_Empty Trash"
 msgstr ""
 
-#: src/dockapp/btd-dockapp.c:601
+#: src/dockapp/btd-dockapp.c:469
 #, c-format
 msgid "Alignment: %s"
 msgstr ""
 
-#: src/dockapp/btd-dockapp.c:610
+#: src/dockapp/btd-dockapp.c:478
 #, c-format
 msgid "Edge: %s"
 msgstr ""
 
-#: src/dockapp/btd-dockapp.c:775 src/dockapp/btd-dockapp.c:958
+#: src/dockapp/btd-dockapp.c:643 src/dockapp/btd-dockapp.c:821
 msgid "The docks change at the next login."
 msgstr ""
 
-#: src/dockapp/btd-dockapp.c:777 src/dockapp/btd-dockapp.c:960
+#: src/dockapp/btd-dockapp.c:645 src/dockapp/btd-dockapp.c:823
 #, c-format
 msgid "Could not change the docks: %s"
 msgstr ""
 
-#: src/dockapp/btd-dockapp.c:825
-msgid ""
-"Controller of the Tabbed Dock: alignment, edge, monitor and startup, from "
-"the Dock."
-msgstr ""
-
-#: src/dockapp/btd-dockapp.c:850
+#: src/dockapp/btd-dockapp.c:713
 msgid "_Show the Tabbed Dock"
 msgstr ""
 
-#: src/dockapp/btd-dockapp.c:857
+#: src/dockapp/btd-dockapp.c:720
 msgid "_Alignment"
 msgstr ""
 
-#: src/dockapp/btd-dockapp.c:864
+#: src/dockapp/btd-dockapp.c:727
 msgid "_Edge"
 msgstr ""
 
-#: src/dockapp/btd-dockapp.c:871
+#: src/dockapp/btd-dockapp.c:734
 msgid "_Monitor"
 msgstr ""
 
-#: src/dockapp/btd-dockapp.c:883
+#: src/dockapp/btd-dockapp.c:746
 msgid "Hide _automatically"
 msgstr ""
 
-#: src/dockapp/btd-dockapp.c:887
+#: src/dockapp/btd-dockapp.c:750
 msgid "_Reserve screen space"
 msgstr ""
 
-#: src/dockapp/btd-dockapp.c:892
+#: src/dockapp/btd-dockapp.c:755
 msgid "Appea_rance"
 msgstr ""
 
-#: src/dockapp/btd-dockapp.c:899
+#: src/dockapp/btd-dockapp.c:762
 msgid "Start_up"
 msgstr ""
 
-#: src/dockapp/btd-dockapp.c:901
+#: src/dockapp/btd-dockapp.c:764
 msgid "_Start the Tabbed Dock"
 msgstr ""
 
-#: src/dockapp/btd-dockapp.c:903
+#: src/dockapp/btd-dockapp.c:766
 msgid "S_top the Tabbed Dock"
 msgstr ""
 
-#: src/dockapp/btd-dockapp.c:905
+#: src/dockapp/btd-dockapp.c:768
 msgid "_Restart the Tabbed Dock"
 msgstr ""
 
-#: src/dockapp/btd-dockapp.c:907
+#: src/dockapp/btd-dockapp.c:770
 msgid "At the next login:"
 msgstr ""
 
-#: src/dockapp/btd-dockapp.c:918
+#: src/dockapp/btd-dockapp.c:781
 msgid "Tabbed Dock and classic Dock"
 msgstr ""
 
-#: src/dockapp/btd-dockapp.c:919
+#: src/dockapp/btd-dockapp.c:782
 msgid "Only the Tabbed Dock"
 msgstr ""
 
-#: src/dockapp/btd-dockapp.c:920
+#: src/dockapp/btd-dockapp.c:783
 msgid "Only the classic Dock"
 msgstr ""
 
-#: src/dockapp/btd-dockapp.c:931
+#: src/dockapp/btd-dockapp.c:794
 msgid "Restore the _default"
 msgstr ""
 
-#: src/dockapp/btd-dockapp.c:938
+#: src/dockapp/btd-dockapp.c:801
 msgid "_Window Maker Options…"
 msgstr ""
 
-#: src/dockapp/btd-dockapp.c:939
+#: src/dockapp/btd-dockapp.c:802
 msgid "A_bout"
 msgstr ""
 
-#: src/dockapp/btd-dockapp.c:1364
+#: src/dockapp/btd-dockapp.c:1268
 msgid "Show or hide the Tabbed Dock (start it if needed)"
 msgstr ""
 
-#: src/dockapp/btd-dockapp.c:1365
+#: src/dockapp/btd-dockapp.c:1269
 msgid "Start the Tabbed Dock"
 msgstr ""
 
-#: src/dockapp/btd-dockapp.c:1366 src/dockapp/btd-dockapp-state.c:459
+#: src/dockapp/btd-dockapp.c:1270 src/dockapp/btd-dockapp-state.c:496
 msgid "Stop the Tabbed Dock"
 msgstr ""
 
-#: src/dockapp/btd-dockapp.c:1367 src/dockapp/btd-dockapp-state.c:458
+#: src/dockapp/btd-dockapp.c:1271 src/dockapp/btd-dockapp-state.c:495
 msgid "Restart the Tabbed Dock"
 msgstr ""
 
-#: src/dockapp/btd-dockapp.c:1368
+#: src/dockapp/btd-dockapp.c:1272
 msgid "Open the Tabbed Dock preferences"
 msgstr ""
 
-#: src/dockapp/btd-dockapp.c:1369
+#: src/dockapp/btd-dockapp.c:1273
 msgid "Change a preference, e.g. alignment=center"
 msgstr ""
 
-#: src/dockapp/btd-dockapp-state.c:183
+#: src/dockapp/btd-dockapp-state.c:220
 msgid "Full Width"
 msgstr ""
 
-#: src/dockapp/btd-dockapp-state.c:189
+#: src/dockapp/btd-dockapp-state.c:226
 msgid "Center"
 msgstr ""
 
-#: src/dockapp/btd-dockapp-state.c:208
+#: src/dockapp/btd-dockapp-state.c:245
 msgid "Classic (OPENSTEP)"
 msgstr ""
 
-#: src/dockapp/btd-dockapp-state.c:217
+#: src/dockapp/btd-dockapp-state.c:254
 msgid "Move the Tabbed Dock to the top"
 msgstr ""
 
-#: src/dockapp/btd-dockapp-state.c:219
+#: src/dockapp/btd-dockapp-state.c:256
 msgid "Move the Tabbed Dock to the bottom"
 msgstr ""
 
-#: src/dockapp/btd-dockapp-state.c:221
+#: src/dockapp/btd-dockapp-state.c:258
 msgid "Previous alignment"
 msgstr ""
 
-#: src/dockapp/btd-dockapp-state.c:223
+#: src/dockapp/btd-dockapp-state.c:260
 msgid "Next alignment"
 msgstr ""
 
-#: src/dockapp/btd-dockapp-state.c:225
+#: src/dockapp/btd-dockapp-state.c:262
 msgid "Open the Tabbed Dock Preferences (double click)"
 msgstr ""
 
-#: src/dockapp/btd-dockapp-state.c:253
+#: src/dockapp/btd-dockapp-state.c:290
 msgid ""
 "The Tabbed Dock is not running.\n"
 "Double click: Preferences. Right button: start it."
 msgstr ""
 
-#: src/dockapp/btd-dockapp-state.c:254
+#: src/dockapp/btd-dockapp-state.c:291
 #, c-format
 msgid ""
 "Tabbed Dock\n"
@@ -853,31 +870,31 @@ msgid ""
 "Monitor: %s"
 msgstr ""
 
-#: src/dockapp/btd-dockapp-state.c:458
+#: src/dockapp/btd-dockapp-state.c:495
 msgid "Show or Hide the Tabbed Dock"
 msgstr ""
 
-#: src/dockapp/btd-dockapp-state.c:458
+#: src/dockapp/btd-dockapp-state.c:495
 msgid "Tabbed Dock Preferences..."
 msgstr ""
 
-#: src/dockapp/btd-dockapp-state.c:459
+#: src/dockapp/btd-dockapp-state.c:496
 msgid "Alignment"
 msgstr ""
 
-#: src/dockapp/btd-dockapp-state.c:459
+#: src/dockapp/btd-dockapp-state.c:496
 msgid "Edge"
 msgstr ""
 
-#: src/dockapp/btd-dockapp-state.c:459
+#: src/dockapp/btd-dockapp-state.c:496
 msgid "Monitor"
 msgstr ""
 
-#: src/dockapp/btd-dockapp-state.c:459
+#: src/dockapp/btd-dockapp-state.c:496
 msgid "Hide automatically"
 msgstr ""
 
-#: src/dockapp/btd-dockapp-state.c:460
+#: src/dockapp/btd-dockapp-state.c:497
 msgid "Reserve screen space"
 msgstr ""
 

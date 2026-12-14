@@ -70,7 +70,7 @@ struct _BtdDock {
     GArray *slots;        /* of Slot */
     int width, height;
     int tile, tab_h, shelf_y, shelf_h, shadow;
-    int cell_w, cell_h, label_h, stub_w;
+    int cell_w, cell_h, label_h;
     int tab_overlap; /* px each tab of the row reaches under its neighbours */
     int fill_width;       /* width given by the compositor (Wayland, full width) */
     int tabs_end;         /* x after the last tab */

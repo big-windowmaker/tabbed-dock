@@ -10,7 +10,6 @@
 #include <glib/gi18n.h>
 
 #include "btd-defaults.h"
-#include "btd-launch.h"
 
 typedef struct {
     BtdDock *dock;

@@ -2,6 +2,7 @@
 #include "btd-draw.h"
 
 #include <math.h>
+#include <string.h>
 
 static BtdRGBA
 hex(guint32 rgb)
@@ -64,19 +65,18 @@ btd_palette_init(BtdPalette *p, BtdStyle style, gboolean dark)
     p->radius = 0;
     if (style == BTD_STYLE_CLASSIC) {
         /* Colours measured on the OPENSTEP 4.0 beta shelf: marble body
-         * around #a6a6a6, teal tabs #4d8186 with a #9ac2c4 top light, lit
-         * edges #eaeaea / #d5f9fd, shadow edges almost black. */
-        p->teal = hex(0x4d8186);
-        p->teal_top = hex(0x9ac2c4);
-        p->teal_edge = hex(0xd5f9fd);
-        p->body_top = hex(0xd0d2d4);
-        p->body_bottom = hex(0x8a8a8a);
-        p->edge_dark = hex(0x0a0a0e);
-        p->light = hex(0xeaeaea);
+         * around #a6a6a6, teal tabs #4a7f8a, and the NeXT 1 px lines: white
+         * on the lit sides and tops, black on the shadow sides. */
+        p->teal = hex(0x4a7f8a);
+        p->teal_edge = hex(0xffffff);
+        p->body_top = hex(0xffffff);
+        p->body_bottom = hex(0x000000);
+        p->edge_dark = hex(0x000000);
+        p->light = hex(0xffffff);
         p->text = hex(0x000000);
         p->text_inactive = hex(0x000000);
         p->marble = btd_marble_pattern(0xa8 / 255.0, 0xa8 / 255.0, 0xaa / 255.0, 0.03, 1);
-        p->teal_marble = btd_marble_pattern(0x4d / 255.0, 0x81 / 255.0, 0x86 / 255.0, 0.035, 7);
+        p->teal_marble = btd_marble_pattern(0x4a / 255.0, 0x7f / 255.0, 0x8a / 255.0, 0.035, 7);
     }
     if (!p->dark_mode)
         return;
@@ -103,7 +103,6 @@ btd_palette_init(BtdPalette *p, BtdStyle style, gboolean dark)
         /* the OPENSTEP beta shelf at night: darker marble, deep teal tabs */
         btd_palette_clear(p);
         p->teal = hex(0x2c4f53);
-        p->teal_top = hex(0x5e8a8d);
         p->teal_edge = hex(0x86b3b7);
         p->body_top = hex(0x6a6a6c);
         p->body_bottom = hex(0x141414);
@@ -133,11 +132,31 @@ btd_font_new(gboolean bold, double px)
     return fd;
 }
 
+void
+btd_tab_geometry(BtdStyle style, double h, double *left, double *right, int *overlap)
+{
+    switch (style) {
+    case BTD_STYLE_CLASSIC:
+        /* OPENSTEP 4.0: the black side runs 1 px across per 3 px down, the
+         * white side is a little flatter */
+        *left = h * 0.4;
+        *right = h / 3;
+        break;
+    case BTD_STYLE_TILES:
+        *left = *right = BTD_TAB_SLOPE;
+        break;
+    default:
+        *left = *right = 0;
+        break;
+    }
+    *overlap = (int)lround((*left + *right) * 0.35);
+}
+
 /* Coordinates: (x, y) top-left of the tab box; for BTD_TAB_UP the tab's
  * open side (joining the shelf) is the bottom edge. */
 void
 btd_tab_path(cairo_t *cr, double x, double y, double w, double h, BtdTabDirection dir, double radius,
-             BtdStyle style)
+             BtdStyle style, gboolean slant_left, gboolean slant_right)
 {
     double base = dir == BTD_TAB_UP ? y + h : y;
     double top = dir == BTD_TAB_UP ? y : y + h;
@@ -154,23 +173,24 @@ btd_tab_path(cairo_t *cr, double x, double y, double w, double h, BtdTabDirectio
         cairo_close_path(cr);
         return;
     }
-    double s = MIN(BTD_TAB_SLOPE, w / 3);
+    double s = MIN(BTD_TAB_SLOPE, w / 3), sl = slant_left ? s : 0, sr = slant_right ? s : 0;
     cairo_move_to(cr, x, base);
-    cairo_curve_to(cr, x + s * 0.55, base, x + s * 0.45, top, x + s, top);
-    cairo_line_to(cr, x + w - s, top);
-    cairo_curve_to(cr, x + w - s * 0.45, top, x + w - s * 0.55, base, x + w, base);
+    cairo_curve_to(cr, x + sl * 0.55, base, x + sl * 0.45, top, x + sl, top);
+    cairo_line_to(cr, x + w - sr, top);
+    cairo_curve_to(cr, x + w - sr * 0.45, top, x + w - sr * 0.55, base, x + w, base);
     cairo_close_path(cr);
 }
 
 void
 btd_draw_tab(cairo_t *cr, const BtdPalette *p, double x, double y, double w, double h, gboolean active,
-             gboolean highlighted, BtdTabDirection dir, PangoLayout *label)
+             gboolean highlighted, BtdTabDirection dir, gboolean slant_left, gboolean slant_right,
+             PangoLayout *label)
 {
     cairo_save(cr);
     double inset = active ? 0 : 2; /* inactive tabs sit a little lower */
     double ty = dir == BTD_TAB_UP ? y + inset : y;
     double th = h - inset;
-    btd_tab_path(cr, x, ty, w, th, dir, p->radius, p->style);
+    btd_tab_path(cr, x, ty, w, th, dir, p->radius, p->style, slant_left, slant_right);
     if (p->style != BTD_STYLE_MODERN) {
         cairo_pattern_t *pat = cairo_pattern_create_linear(0, ty, 0, ty + th);
         const BtdRGBA *c = active ? &p->tab_active : &p->tab_inactive;
@@ -185,23 +205,23 @@ btd_draw_tab(cairo_t *cr, const BtdPalette *p, double x, double y, double w, dou
 
         /* Edges: lit left slope and top in white, right slope in black with
          * a dark-gray inner line. The joining edge is left open. */
-        double s = MIN(BTD_TAB_SLOPE, w / 3);
+        double s = MIN(BTD_TAB_SLOPE, w / 3), sl = slant_left ? s : 0, sr = slant_right ? s : 0;
         double base = dir == BTD_TAB_UP ? ty + th : ty;
         double top = dir == BTD_TAB_UP ? ty + 0.5 : ty + th - 0.5;
         cairo_new_path(cr);
         cairo_set_line_width(cr, 1);
         cairo_move_to(cr, x + 0.5, base);
-        cairo_curve_to(cr, x + s * 0.55, base, x + s * 0.45, top, x + s, top);
-        cairo_line_to(cr, x + w - s, top);
+        cairo_curve_to(cr, x + 0.5 + sl * 0.55, base, x + 0.5 + sl * 0.45, top, x + sl, top);
+        cairo_line_to(cr, x + w - sr, top);
         btd_set_color(cr, dir == BTD_TAB_UP ? &p->light : &p->dark);
         cairo_stroke(cr);
-        cairo_move_to(cr, x + w - s, top);
-        cairo_curve_to(cr, x + w - s * 0.45, top, x + w - s * 0.55, base, x + w - 0.5, base);
+        cairo_move_to(cr, x + w - sr, top);
+        cairo_curve_to(cr, x + w - 0.5 - sr * 0.45, top, x + w - 0.5 - sr * 0.55, base, x + w - 0.5, base);
         btd_set_color(cr, &p->black);
         cairo_stroke(cr);
-        cairo_move_to(cr, x + w - s - 1, top + (dir == BTD_TAB_UP ? 1 : -1));
-        cairo_curve_to(cr, x + w - s * 0.45 - 1, top + (dir == BTD_TAB_UP ? 1 : -1), x + w - s * 0.55 - 1, base,
-                       x + w - 1.5, base);
+        cairo_move_to(cr, x + w - sr - 1, top + (dir == BTD_TAB_UP ? 1 : -1));
+        cairo_curve_to(cr, x + w - 1.5 - sr * 0.45, top + (dir == BTD_TAB_UP ? 1 : -1), x + w - 1.5 - sr * 0.55,
+                       base, x + w - 1.5, base);
         btd_set_color(cr, &p->dark);
         cairo_stroke(cr);
     } else {
@@ -209,7 +229,7 @@ btd_draw_tab(cairo_t *cr, const BtdPalette *p, double x, double y, double w, dou
         btd_set_color(cr, c);
         cairo_fill(cr);
         if (highlighted) {
-            btd_tab_path(cr, x, ty, w, th, dir, p->radius, p->style);
+            btd_tab_path(cr, x, ty, w, th, dir, p->radius, p->style, slant_left, slant_right);
             cairo_set_source_rgba(cr, 1, 1, 1, 0.08);
             cairo_fill(cr);
         }
@@ -558,21 +578,38 @@ btd_marble_pattern(double r, double g, double b, double amplitude, guint seed)
     return pat;
 }
 
+/* the classic tabs' top corners; the top's white darkens over the last
+ * BETA_FADE px before the black side */
+#define BETA_CORNER_LIT 3.0
+#define BETA_CORNER_DARK 1.5
+#define BETA_FADE 5.0
+
+static void
+beta_slants(double w, double h, gboolean slant_left, gboolean slant_right, double *left, double *right)
+{
+    int overlap;
+    btd_tab_geometry(BTD_STYLE_CLASSIC, h, left, right, &overlap);
+    /* a narrow tab (many tabs on a short row) keeps a flat top */
+    *left = slant_left ? MIN(*left, w / 4) : 0;
+    *right = slant_right ? MIN(*right, w / 4) : 0;
+}
+
 void
 btd_beta_tab_path(cairo_t *cr, double x, double y, double w, double h, BtdTabDirection dir, gboolean slant_left,
                   gboolean slant_right)
 {
-    double s = MIN(BTD_BETA_SLANT * h / 28.0, w / 4), r = 4;
+    double sl, sr;
+    beta_slants(w, h, slant_left, slant_right, &sl, &sr);
+    double rl = slant_left ? BETA_CORNER_LIT : 0, rr = slant_right ? BETA_CORNER_DARK : 0;
     double base = dir == BTD_TAB_UP ? y + h : y, top = dir == BTD_TAB_UP ? y : y + h;
     double sgn = dir == BTD_TAB_UP ? 1 : -1;
-    double lt = slant_left ? x + s : x, rt = slant_right ? x + w - s : x + w;
-    double fl = slant_left ? s / h : 0, fr = slant_right ? s / h : 0; /* x per y along the edges */
+    double lt = x + sl, rt = x + w - sr;
     cairo_new_path(cr);
     cairo_move_to(cr, x, base);
-    cairo_line_to(cr, lt - fl * r, top + sgn * r);
-    cairo_curve_to(cr, lt, top, lt, top, lt + r, top);
-    cairo_line_to(cr, rt - r, top);
-    cairo_curve_to(cr, rt, top, rt, top, rt + fr * r, top + sgn * r);
+    cairo_line_to(cr, lt - sl / h * rl, top + sgn * rl);
+    cairo_curve_to(cr, lt, top, lt, top, lt + rl, top);
+    cairo_line_to(cr, rt - rr, top);
+    cairo_curve_to(cr, rt, top, rt, top, rt + sr / h * rr, top + sgn * rr);
     cairo_line_to(cr, x + w, base);
     cairo_close_path(cr);
 }
@@ -580,10 +617,12 @@ btd_beta_tab_path(cairo_t *cr, double x, double y, double w, double h, BtdTabDir
 void
 btd_draw_beta_tab(cairo_t *cr, const BtdPalette *p, double x, double y, double w, double h, gboolean active,
                   gboolean highlighted, BtdTabDirection dir, gboolean slant_left, gboolean slant_right,
-                  PangoLayout *label)
+                  gboolean outer_edges, PangoLayout *label)
 {
     cairo_save(cr);
-    double s = MIN(BTD_BETA_SLANT * h / 28.0, w / 4), r = 4;
+    double sl, sr;
+    beta_slants(w, h, slant_left, slant_right, &sl, &sr);
+    double rl = slant_left ? BETA_CORNER_LIT : 0;
     double base = dir == BTD_TAB_UP ? y + h : y, top = dir == BTD_TAB_UP ? y + 0.5 : y + h - 0.5;
     double sgn = dir == BTD_TAB_UP ? 1 : -1;
     btd_beta_tab_path(cr, x, y, w, h, dir, slant_left, slant_right);
@@ -594,30 +633,46 @@ btd_draw_beta_tab(cairo_t *cr, const BtdPalette *p, double x, double y, double w
         cairo_fill_preserve(cr);
     }
     cairo_new_path(cr);
-    cairo_set_line_width(cr, 1.2);
-    double lt = slant_left ? x + s : x, rt = slant_right ? x + w - s : x + w;
-    /* lit left edge and top */
-    btd_set_color(cr, active ? &p->light : &p->teal_edge);
-    cairo_move_to(cr, x + 0.6, base);
-    cairo_line_to(cr, lt + 0.6 - (slant_left ? s / h * r : 0), top + sgn * r);
-    cairo_curve_to(cr, lt + 0.6, top, lt + 0.6, top, lt + r, top);
+    double lt = x + sl, rt = x + w - sr;
+    /* NeXT lines: white left side and top, black right side; the top's white
+     * turns black around the right corner */
+    const BtdRGBA *lit = active ? &p->light : &p->teal_edge;
+    btd_set_color(cr, lit);
+    if (slant_left || outer_edges) {
+        cairo_set_line_width(cr, 1.8);
+        cairo_move_to(cr, x + 0.5, base);
+        cairo_line_to(cr, lt + 0.5 - sl / h * rl, top + sgn * rl);
+        cairo_curve_to(cr, lt + 0.5, top, lt + 0.5, top, lt + rl, top);
+        cairo_stroke(cr);
+    }
+    double fade = slant_right || outer_edges ? BETA_FADE : 0;
+    cairo_set_line_width(cr, 1);
+    cairo_move_to(cr, lt, top);
+    cairo_line_to(cr, rt - fade, top);
     cairo_stroke(cr);
-    btd_set_color(cr, active ? &p->light : &p->teal_top);
-    cairo_move_to(cr, lt + r, top);
-    cairo_line_to(cr, rt - r, top);
-    cairo_stroke(cr);
-    /* dark right edge */
-    btd_set_color(cr, &p->edge_dark);
-    cairo_set_line_width(cr, 1.6);
-    cairo_move_to(cr, rt - r, top);
-    cairo_curve_to(cr, rt - 0.6, top, rt - 0.6, top, rt - 0.6 + (slant_right ? s / h * r : 0), top + sgn * r);
-    cairo_line_to(cr, x + w - 0.6, base);
-    cairo_stroke(cr);
+    if (fade > 0) {
+        cairo_pattern_t *corner = cairo_pattern_create_linear(rt - fade, 0, rt, 0);
+        cairo_pattern_add_color_stop_rgb(corner, 0, lit->r, lit->g, lit->b);
+        cairo_pattern_add_color_stop_rgb(corner, 1, p->dark.r, p->dark.g, p->dark.b);
+        cairo_set_source(cr, corner);
+        cairo_move_to(cr, rt - fade, top);
+        cairo_line_to(cr, rt - 0.5, top);
+        cairo_stroke(cr);
+        btd_set_color(cr, &p->edge_dark);
+        cairo_set_line_width(cr, slant_right ? 1.9 : 1);
+        cairo_move_to(cr, rt - 0.5, top);
+        cairo_line_to(cr, x + w - 0.5, base);
+        cairo_stroke(cr);
+        cairo_pattern_destroy(corner);
+    }
     if (label) {
         int lw, lh;
         pango_layout_get_pixel_size(label, &lw, &lh);
+        /* centred on the row: the selected tab is drawn 1 px taller, into the shelf */
+        double row_y = active && dir == BTD_TAB_DOWN ? y + 1 : y, row_h = active ? h - 1 : h;
         btd_set_color(cr, &p->text);
-        cairo_move_to(cr, round(x + (w - lw) / 2.0), round(y + (h - lh) / 2.0 + (dir == BTD_TAB_UP ? 1 : -1)));
+        cairo_move_to(cr, round(x + (w - lw) / 2.0),
+                      round(row_y + (row_h - lh) / 2.0 + (dir == BTD_TAB_UP ? 1.5 : -1.5)));
         pango_cairo_show_layout(cr, label);
     }
     cairo_restore(cr);
@@ -658,51 +713,61 @@ btd_draw_beta_shelf(cairo_t *cr, const BtdPalette *p, double x, double y, double
     cairo_restore(cr);
 }
 
-void
-btd_draw_arrow_glyph(cairo_t *cr, const BtdPalette *p, double cx, double cy, double size, gboolean pointing_right)
+typedef struct {
+    char key;
+    double r, g, b, a;
+} GlyphInk;
+
+/* One rectangle per pixel, one fill per ink. */
+static void
+draw_glyph(cairo_t *cr, int x, int y, const char *const *rows, int n_rows, const GlyphInk *inks, int n_inks,
+           gboolean mirrored)
 {
+    int width = (int)strlen(rows[0]);
     cairo_save(cr);
-    cairo_translate(cr, round(cx), round(cy));
-    if (!pointing_right)
-        cairo_scale(cr, -1, 1);
-    double u = size / 12.0;
-    cairo_move_to(cr, -5 * u, -2 * u);
-    cairo_line_to(cr, 0, -2 * u);
-    cairo_line_to(cr, 0, -5 * u);
-    cairo_line_to(cr, 5.5 * u, 0);
-    cairo_line_to(cr, 0, 5 * u);
-    cairo_line_to(cr, 0, 2 * u);
-    cairo_line_to(cr, -5 * u, 2 * u);
-    cairo_close_path(cr);
-    cairo_set_source_rgba(cr, 0.86, 0.92, 0.93, 1);
-    cairo_fill_preserve(cr);
-    cairo_set_line_width(cr, 1.2);
-    btd_set_color(cr, &p->edge_dark);
-    cairo_stroke(cr);
+    cairo_new_path(cr);
+    for (int k = 0; k < n_inks; k++) {
+        for (int r = 0; r < n_rows; r++)
+            for (int c = 0; c < width; c++)
+                if (rows[r][c] == inks[k].key)
+                    cairo_rectangle(cr, x + (mirrored ? width - 1 - c : c), y + r, 1, 1);
+        cairo_set_source_rgba(cr, inks[k].r, inks[k].g, inks[k].b, inks[k].a);
+        cairo_fill(cr);
+    }
     cairo_restore(cr);
 }
 
 void
-btd_draw_document_glyph(cairo_t *cr, const BtdPalette *p, double cx, double cy, double size)
+btd_draw_arrow_glyph(cairo_t *cr, int x, int y, gboolean pointing_right, gboolean on_dark)
 {
-    cairo_save(cr);
-    double w = round(size * 0.8), h = round(size);
-    double x = round(cx - w / 2), y = round(cy - h / 2);
-    cairo_rectangle(cr, x + 2, y + 2, w, h); /* drop shadow */
-    cairo_set_source_rgba(cr, 0, 0, 0, 0.55);
-    cairo_fill(cr);
-    cairo_rectangle(cr, x, y, w, h);
-    cairo_set_source_rgb(cr, 0.97, 0.97, 0.98);
-    cairo_fill_preserve(cr);
-    cairo_set_line_width(cr, 1);
-    btd_set_color(cr, &p->edge_dark);
-    cairo_stroke(cr);
-    cairo_set_source_rgb(cr, 0.55, 0.35, 0.75); /* a few "text" lines */
-    for (int i = 0; i < 3; i++) {
-        cairo_rectangle(cr, x + 2, y + 2.5 + i * (h - 4) / 3.0, w - 4, 1.4);
-        cairo_fill(cr);
-    }
-    cairo_restore(cr);
+    /* black above and white below the outline, both letting the tab show
+     * through; on a dark tab the two swap so the outline stays visible */
+    static const char *const rows[BTD_ARROW_GLYPH_H] = {
+        "......DD......", "......DLD.....", "......DL.D....", ".DDDDDDL..D...",
+        ".DLLLLLL...D..", ".DL.........D.", ".DL........D.L", ".DDDDDD...D.L.",
+        "..LLLLDL.D.L..", "......DLD.L...", "......DD.L....", ".......LL.....",
+    };
+    static const GlyphInk inks[] = { { 'D', 0, 0, 0, 0.85 }, { 'L', 1, 1, 1, 0.85 } };
+    static const GlyphInk dark_inks[] = { { 'D', 1, 1, 1, 0.85 }, { 'L', 0, 0, 0, 0.85 } };
+    draw_glyph(cr, x, y, rows, BTD_ARROW_GLYPH_H, on_dark ? dark_inks : inks, G_N_ELEMENTS(inks), !pointing_right);
+}
+
+void
+btd_draw_document_glyph(cairo_t *cr, int x, int y)
+{
+    static const char *const rows[BTD_DOCUMENT_GLYPH_H] = {
+        "ggggggggggggggg.", "gWWWWWWWWWWWWWKh", "gWWWWWWWWWWWWWKh", "gWWKpqrpKssWWWKh",
+        "gWWWWWWWWWWWWWKh", "gWWKpssprsppWWKh", "gWWWWWWWWWWWWWKh", "gWWKqrpssKpWWWKh",
+        "gWWWWWWWWWWWWWKh", "gWWKspprppWWWWKh", "gWWWWWWWWWWWWWKh", "gWWKpprpssKpWWKh",
+        "gWWWWWWWWWWWWWKh", "gWWWWWWWWWWWWWKh", "gKKKKKKKKKKKKKKh", ".hhhhhhhhhhhhhhh",
+    };
+    static const GlyphInk inks[] = {
+        { 'g', 0x55 / 255.0, 0x55 / 255.0, 0x55 / 255.0, 1 }, { 'W', 1, 1, 1, 1 },
+        { 'K', 0, 0, 0, 1 },                                   { 'h', 0, 0, 0, 0.33 },
+        { 'p', 0x66 / 255.0, 0x11 / 255.0, 0x88 / 255.0, 1 }, { 'q', 0x55 / 255.0, 0x11 / 255.0, 0x77 / 255.0, 1 },
+        { 'r', 0xdd / 255.0, 0xbb / 255.0, 0xdd / 255.0, 1 }, { 's', 0xaa / 255.0, 0x66 / 255.0, 0xdd / 255.0, 1 },
+    };
+    draw_glyph(cr, x, y, rows, BTD_DOCUMENT_GLYPH_H, inks, G_N_ELEMENTS(inks), FALSE);
 }
 
 void

@@ -4,7 +4,7 @@
 
 Dependências (nomes do Arch/Manjaro): `meson gtk3 gtk-layer-shell wayland
 wayland-protocols libx11 libxext librsvg gettext`. Para os testes de sessão:
-`xorg-server-xvfb dbus python`.
+`xorg-server-xvfb dbus python xdotool`.
 
 ```sh
 meson setup build --prefix=/usr   # -Dx11=disabled / -Dwayland=disabled opcionais

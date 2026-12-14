@@ -8,7 +8,6 @@
  * Prints "ready" once every tile is mapped.
  */
 #include <X11/Xlib.h>
-#include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <unistd.h>
