@@ -10,6 +10,7 @@
 # dbus-daemon.
 #
 #   test-fullwidth.sh DOCK X11-TILE
+# shellcheck disable=SC2016,SC2329 # wait_for evaluates its quoted argument; the EXIT trap calls cleanup
 set -u
 dock=$1 tile=$2
 n=0 failed=0
@@ -53,6 +54,7 @@ unset WAYLAND_DISPLAY
 mkdir -p "$XDG_RUNTIME_DIR" "$XDG_CONFIG_HOME/big-tabbed-dock" && chmod 700 "$XDG_RUNTIME_DIR"
 printf '[Dock]\nVersion=1\nPosition=bottom\nAlignment=fill\nReserveSpace=true\nAutoHide=false\n' \
 	>"$XDG_CONFIG_HOME/big-tabbed-dock/dock.conf"
+# shellcheck disable=SC2034 # read inside a wait_for string
 path=/io/github/big_windowmaker/TabbedDockFullWidth
 wait_for() { for _ in $(seq 50); do eval "$1" && return 0; sleep 0.1; done; return 1; }
 area() { "$dock" --print-state 2>/dev/null | grep -o 'wm_left=[0-9]* wm_right=[0-9]*' | head -n1; }

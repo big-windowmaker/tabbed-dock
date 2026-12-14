@@ -25,9 +25,6 @@
 #include <gtk/gtk.h>
 #include <librsvg/rsvg.h>
 #include <locale.h>
-#include <math.h>
-#include <stdio.h>
-#include <string.h>
 #include <X11/Xlib.h>
 #include <X11/Xutil.h>
 #include <X11/extensions/shape.h>
@@ -731,8 +728,8 @@ show_menu(DockApp *d, GdkEvent *trigger)
     g = NULL;
     g = radio(sub, g, btd_dockapp_edge_label(BTD_EDGE_BOTTOM), "bottom", d->st.edge == BTD_EDGE_BOTTOM,
               G_CALLBACK(on_menu_edge), d);
-    g = radio(sub, g, btd_dockapp_edge_label(BTD_EDGE_TOP), "top", d->st.edge == BTD_EDGE_TOP,
-              G_CALLBACK(on_menu_edge), d);
+    radio(sub, g, btd_dockapp_edge_label(BTD_EDGE_TOP), "top", d->st.edge == BTD_EDGE_TOP,
+          G_CALLBACK(on_menu_edge), d);
 
     sub = submenu(m, _("_Monitor"));
     g = NULL;

@@ -268,10 +268,10 @@ btd_dockapp_region_tooltip(BtdRegion region)
 static const char *
 monitor_label(const BtdDockappState *st)
 {
+    const char *monitor = st->monitor ? st->monitor : "";
     for (char **m = st->monitors; m && *m; m++) {
         const char *tab = strchr(*m, '\t');
-        if (tab && (size_t)(tab - *m) == strlen(st->monitor ? st->monitor : "") &&
-            strncmp(*m, st->monitor, (size_t)(tab - *m)) == 0)
+        if (tab && (size_t)(tab - *m) == strlen(monitor) && strncmp(*m, monitor, (size_t)(tab - *m)) == 0)
             return tab + 1;
     }
     if (!st->monitor || g_str_equal(st->monitor, "primary"))

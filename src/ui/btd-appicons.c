@@ -255,8 +255,11 @@ publish(Appicons *s)
     GString *out = g_string_new("// big-wm-appicons: the application icons, in order (wlmaker reads it).\n{\n  Appicons = (\n");
     for (guint i = 0; i < s->apps->len; i++) {
         AppIcon *a = s->apps->pdata[i];
-        BtdWindow *first = a->windows->len ? a->windows->pdata[0] : NULL;
-        const char *app_id = first ? (first->app_id ? first->app_id : first->wm_class) : NULL;
+        const char *app_id = NULL;
+        if (a->windows->len) {
+            BtdWindow *first = a->windows->pdata[0];
+            app_id = first->app_id ? first->app_id : first->wm_class;
+        }
         g_string_append(out, "    {\n      Name = ");
         plist_string(out, a->name);
         g_string_append(out, ";\n");

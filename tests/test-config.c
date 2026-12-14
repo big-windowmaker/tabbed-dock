@@ -2,7 +2,6 @@
 #include "btd-config.h"
 
 #include <glib/gstdio.h>
-#include <sys/stat.h>
 
 static char *tmpdir;
 
