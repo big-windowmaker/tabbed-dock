@@ -173,7 +173,7 @@ btd_tab_path(cairo_t *cr, double x, double y, double w, double h, BtdTabDirectio
         cairo_close_path(cr);
         return;
     }
-    double sl = slant_left ? BTD_TAB_SLOPE : 0, sr = slant_right ? BTD_TAB_SLOPE : 0;
+    double s = MIN(BTD_TAB_SLOPE, w / 3), sl = slant_left ? s : 0, sr = slant_right ? s : 0;
     cairo_move_to(cr, x, base);
     cairo_curve_to(cr, x + sl * 0.55, base, x + sl * 0.45, top, x + sl, top);
     cairo_line_to(cr, x + w - sr, top);
@@ -205,7 +205,7 @@ btd_draw_tab(cairo_t *cr, const BtdPalette *p, double x, double y, double w, dou
 
         /* Edges: lit left slope and top in white, right slope in black with
          * a dark-gray inner line. The joining edge is left open. */
-        double sl = slant_left ? BTD_TAB_SLOPE : 0, sr = slant_right ? BTD_TAB_SLOPE : 0;
+        double s = MIN(BTD_TAB_SLOPE, w / 3), sl = slant_left ? s : 0, sr = slant_right ? s : 0;
         double base = dir == BTD_TAB_UP ? ty + th : ty;
         double top = dir == BTD_TAB_UP ? ty + 0.5 : ty + th - 0.5;
         cairo_new_path(cr);
@@ -585,14 +585,13 @@ btd_marble_pattern(double r, double g, double b, double amplitude, guint seed)
 #define BETA_FADE 5.0
 
 static void
-beta_slants(double h, gboolean slant_left, gboolean slant_right, double *left, double *right)
+beta_slants(double w, double h, gboolean slant_left, gboolean slant_right, double *left, double *right)
 {
     int overlap;
     btd_tab_geometry(BTD_STYLE_CLASSIC, h, left, right, &overlap);
-    if (!slant_left)
-        *left = 0;
-    if (!slant_right)
-        *right = 0;
+    /* a narrow tab (many tabs on a short row) keeps a flat top */
+    *left = slant_left ? MIN(*left, w / 4) : 0;
+    *right = slant_right ? MIN(*right, w / 4) : 0;
 }
 
 void
@@ -600,7 +599,7 @@ btd_beta_tab_path(cairo_t *cr, double x, double y, double w, double h, BtdTabDir
                   gboolean slant_right)
 {
     double sl, sr;
-    beta_slants(h, slant_left, slant_right, &sl, &sr);
+    beta_slants(w, h, slant_left, slant_right, &sl, &sr);
     double rl = slant_left ? BETA_CORNER_LIT : 0, rr = slant_right ? BETA_CORNER_DARK : 0;
     double base = dir == BTD_TAB_UP ? y + h : y, top = dir == BTD_TAB_UP ? y : y + h;
     double sgn = dir == BTD_TAB_UP ? 1 : -1;
@@ -622,7 +621,7 @@ btd_draw_beta_tab(cairo_t *cr, const BtdPalette *p, double x, double y, double w
 {
     cairo_save(cr);
     double sl, sr;
-    beta_slants(h, slant_left, slant_right, &sl, &sr);
+    beta_slants(w, h, slant_left, slant_right, &sl, &sr);
     double rl = slant_left ? BETA_CORNER_LIT : 0;
     double base = dir == BTD_TAB_UP ? y + h : y, top = dir == BTD_TAB_UP ? y + 0.5 : y + h - 0.5;
     double sgn = dir == BTD_TAB_UP ? 1 : -1;
