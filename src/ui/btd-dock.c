@@ -1300,6 +1300,7 @@ draw_cell(BtdDock *dock, cairo_t *cr, Slot *s, const BtdItem *item, AppGroup *gr
     if (dock->prefs.style == BTD_STYLE_TILES) {
         btd_draw_tile(cr, p, s->rect.x + (s->rect.width - dock->tile) / 2.0, s->rect.y, dock->tile, active,
                       pressed || launching, is_hover);
+    g_assert(item || group);
     } else if (dock->prefs.style == BTD_STYLE_MODERN) {
         if (active || pressed || launching || is_hover)
             btd_draw_tile(cr, p, ix - 8, iy - 4, icon_size + 16, active, pressed || launching, is_hover);
@@ -1344,8 +1345,10 @@ draw_cell(BtdDock *dock, cairo_t *cr, Slot *s, const BtdItem *item, AppGroup *gr
                              (int)group->windows->len, all_min);
     }
     if (dock->prefs.show_labels) {
-        char *name = item ? btd_dock_item_name(dock, item) : NULL;
-        if (!name) {
+        char *name;
+        if (item) {
+            name = btd_dock_item_name(dock, item);
+        } else {
             const BtdDesktopEntry *e = btd_desktop_index_lookup(dock->index, group->desktop_id);
             BtdWindow *w0 = group->windows->pdata[0];
             name = g_strdup(e && e->name ? e->name : w0->title ? w0->title : group->key);
