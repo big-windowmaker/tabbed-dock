@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="https://github.com/big-windowmaker/tabbed-dock/actions/workflows/ci.yml"><img src="https://github.com/big-windowmaker/tabbed-dock/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <img src="https://img.shields.io/badge/vers%C3%A3o-0.3.3-informational" alt="Versão 0.3.3">
+  <img src="https://img.shields.io/badge/vers%C3%A3o-0.4.0-informational" alt="Versão 0.4.0">
   <img src="https://img.shields.io/badge/licen%C3%A7a-GPL--2.0--or--later-blue" alt="Licença GPL-2.0-or-later">
   <img src="https://img.shields.io/badge/sess%C3%B5es-X11%20%7C%20Wayland-555" alt="X11 e Wayland">
 </p>
@@ -157,7 +157,7 @@ Remover: `big-wm-tabbed-dock --dock-mode=classic` (religa o Dock clássico onde 
 
 Para compilar: `meson`, `gcc`, `pkgconf`, `gettext`, `wayland-protocols` e as bibliotecas de
 [Instalar](#-instalar) (GTK 3 ≥ 3.24, GLib ≥ 2.74, librsvg ≥ 2.46, gtk-layer-shell ≥ 0.6,
-wayland-protocols ≥ 1.36). Para os testes de sessão: `xorg-server-xvfb`, `dbus` e `python`.
+wayland-protocols ≥ 1.36). Para os testes de sessão: `xorg-server-xvfb`, `dbus`, `python` e `xdotool`.
 
 ```sh
 git clone https://github.com/big-windowmaker/tabbed-dock.git
@@ -185,11 +185,11 @@ O `meson test` roda 15 conjuntos: o núcleo (`model`, `config`, `desktop`, `coex
 os ícones do Window Maker em volta (`fullwidth`), regras estáticas (`static`: início automático só nas
 sessões do Big WindowMaker, nenhum shell para abrir aplicativos, traduções completas, caminhos de instalação)
 e o encerramento durante o início (`sigterm-startup`). Os de sessão sobem um Xvfb e um barramento D-Bus
-próprios e são pulados sem `Xvfb`, `dbus-daemon` ou `python3`. Os roteiros de sessão completa (X11 e
+próprios e são pulados sem `Xvfb`, `dbus-daemon` ou `python3` (o caso do SIGTERM com diálogo aberto, sem `xdotool`). Os roteiros de sessão completa (X11 e
 wlmaker) ficam em [`tests/session/`](tests/session/) e estão descritos em [docs/testes.md](docs/testes.md).
 
 **Pacote do Arch/Manjaro** ([`pkgbuild/PKGBUILD`](pkgbuild/PKGBUILD)). Sem `TABBED_DOCK_SOURCE`, ele
-compila a tag da versão (`v0.3.3`). Para empacotar o que está no seu clone, aponte para o commit:
+compila a tag da versão (`v0.4.0`). Para empacotar o que está no seu clone, aponte para o commit:
 
 ```sh
 cd pkgbuild
@@ -200,7 +200,7 @@ O makepkg clona o repositório local, então o pacote leva só o que já foi **c
 commit atual mesmo com um espelho antigo em cache, e o `-f` refaz o pacote, que mantém a mesma versão. Se
 antes você compilou com a fonte padrão, apague o espelho `pkgbuild/tabbed-dock/` (e `pkgbuild/src/`);
 senão o makepkg para com "não é um clone de".
-O pacote usa `epoch=1` (`1:0.3.3`), porque antes o dock vinha dentro do big-wm com versão por data. O CI
+O pacote usa `epoch=1` (`1:0.4.0`), porque antes o dock vinha dentro do big-wm com versão por data. O CI
 compila, testa, empacota e roda o `namcap` a cada push.
 
 ## 🚀 Usar

@@ -1,1 +1,6 @@
 build/
+pkgbuild/src/
+pkgbuild/pkg/
+pkgbuild/tabbed-dock/
+pkgbuild/*.pkg.tar
+pkgbuild/*.pkg.tar.*

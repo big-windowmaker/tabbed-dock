@@ -17,9 +17,10 @@
 | Arquivo | Origem | Licença |
 |---|---|---|
 | `data/icons/tabbed-dock.svg` | recriação em SVG no estilo dos ícones do Window Maker (Big WindowMaker, 2026), antes em `big-wm/themes/icons/svg/` | GPL-2.0-or-later |
+| glifos da seta e do documento das pontas da fileira (`src/ui/btd-draw.c`) | reproduzidos pixel a pixel de um quadro do OPENSTEP 4.0 beta (NeXT) | arte da NeXT; licença não verificada |
 
 O visual da prateleira (abas, mármore) é uma releitura da prateleira do OPENSTEP 4.0 beta, desenhada em Cairo;
-nenhum arquivo da NeXT é usado.
+nenhum arquivo da NeXT é usado; só os dois glifos acima reproduzem a arte original.
 
 ## Agradecimentos especiais
 

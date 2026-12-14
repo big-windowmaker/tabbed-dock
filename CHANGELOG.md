@@ -4,6 +4,28 @@ Formato livre, uma seção por versão; datas no fuso de Brasília. O pacote
 `big-wm-tabbed-dock` usa `epoch=1` desde 0.2.0 (antes, vinha no big-wm com
 versão por data).
 
+## 0.4.0 — 2026-12-14
+
+- Estilo Clássico refeito sobre o quadro do OPENSTEP 4.0 beta: abas
+  verde-azuladas #4a7f8a com linha branca no lado iluminado e no topo e
+  preta no da sombra, laterais com a inclinação medida (a preta anda 1 px a
+  cada 3, a branca um pouco mais deitada), fileira de 23 px e rótulos em
+  Helvetica Bold 12. Entre as abas voltam as fendas em V mostrando a área
+  de trabalho: a sobreposição da 0.3.1 encobria o que a referência mostra.
+  No corpo, colunas de 85 px (eram 100, com ícones de 48 px) e ícones mais
+  abaixo da borda; a prateleira fica 2 px mais alta.
+- Seta (recolher a prateleira) e documento (nova aba) reproduzidos pixel a
+  pixel do quadro de referência, no tamanho original, junto às pontas da
+  fileira; antes saíam do lugar e as abas se empilhavam umas sobre as
+  outras. No estilo Ladrilhos, as peças das pontas seguem os chanfros da
+  prateleira; no Moderno, ficam mais estreitas, com os mesmos glifos.
+- Parar o dock (systemd, SIGTERM) com um diálogo aberto o deixava vivo até
+  o SIGKILL; agora sai na hora (`tests/test-control.sh`, precisa de
+  xdotool).
+- A Lixeira não aparece mais apagada numa pasta pessoal nova.
+- Correções apontadas por análise estática (scan-build, clang-tidy) e
+  shellcheck nos testes.
+
 ## 0.3.3 — 2026-11-27
 
 - Aplicativo aberto sem `.desktop` (zenity, um script, um jogo, um
