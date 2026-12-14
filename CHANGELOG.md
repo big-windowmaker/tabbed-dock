@@ -4,6 +4,11 @@ Formato livre, uma seção por versão; datas no fuso de Brasília. O pacote
 `big-wm-tabbed-dock` usa `epoch=1` desde 0.2.0 (antes, vinha no big-wm com
 versão por data).
 
+## 0.4.1 — 2026-12-14
+
+- Capturas do X11 e do Wayland no README refeitas com o dock da 0.4.0.
+  Nenhuma mudança no programa além do número da versão.
+
 ## 0.4.0 — 2026-12-14
 
 - Estilo Clássico refeito sobre o quadro do OPENSTEP 4.0 beta: abas
