@@ -92,7 +92,7 @@ void btd_draw_beta_shelf(cairo_t *cr, const BtdPalette *p, double x, double y, d
 #define BTD_ARROW_GLYPH_H 12
 #define BTD_DOCUMENT_GLYPH_W 16
 #define BTD_DOCUMENT_GLYPH_H 16
-void btd_draw_arrow_glyph(cairo_t *cr, int x, int y, gboolean pointing_right, gboolean on_dark);
+void btd_draw_arrow_glyph(cairo_t *cr, int x, int y, gboolean pointing_right);
 void btd_draw_document_glyph(cairo_t *cr, int x, int y);
 /* sunken frame behind the icon of the focused application (no tiles) */
 void btd_draw_selection_well(cairo_t *cr, const BtdPalette *p, double x, double y, double w, double h);

@@ -720,8 +720,7 @@ typedef struct {
 
 /* One rectangle per pixel, one fill per ink. */
 static void
-draw_glyph(cairo_t *cr, int x, int y, const char *const *rows, int n_rows, const GlyphInk *inks, int n_inks,
-           gboolean mirrored)
+draw_glyph(cairo_t *cr, int x, int y, const char *const *rows, int n_rows, const GlyphInk *inks, int n_inks)
 {
     int width = (int)strlen(rows[0]);
     cairo_save(cr);
@@ -730,7 +729,7 @@ draw_glyph(cairo_t *cr, int x, int y, const char *const *rows, int n_rows, const
         for (int r = 0; r < n_rows; r++)
             for (int c = 0; c < width; c++)
                 if (rows[r][c] == inks[k].key)
-                    cairo_rectangle(cr, x + (mirrored ? width - 1 - c : c), y + r, 1, 1);
+                    cairo_rectangle(cr, x + c, y + r, 1, 1);
         cairo_set_source_rgba(cr, inks[k].r, inks[k].g, inks[k].b, inks[k].a);
         cairo_fill(cr);
     }
@@ -738,18 +737,22 @@ draw_glyph(cairo_t *cr, int x, int y, const char *const *rows, int n_rows, const
 }
 
 void
-btd_draw_arrow_glyph(cairo_t *cr, int x, int y, gboolean pointing_right, gboolean on_dark)
+btd_draw_arrow_glyph(cairo_t *cr, int x, int y, gboolean pointing_right)
 {
-    /* raised arrow: lit edges up and left, shadow edges down and right, a
-     * translucent body; on a dark tab the edges swap so the relief reads */
-    static const char *const rows[BTD_ARROW_GLYPH_H] = {
+    /* raised arrow lit from the top left, as the tab bevels: one table per
+     * direction, since a mirror would light it from the right */
+    static const char *const right[BTD_ARROW_GLYPH_H] = {
         "......L.....", "......LL....", "......LFL...", "......LFFL..",
-        "LLLLLLLFFFL.", "LFFFFFFFFFFL", "LFFFFFFFFFFD", "LDDDDDFFFFD.",
+        "LLLLLLLFFFL.", "LFFFFFFFFFFL", "LFFFFFFFFFFD", "LDDDDDLFFFD.",
         "......LFFD..", "......LFD...", "......LD....", "......D.....",
     };
+    static const char *const left[BTD_ARROW_GLYPH_H] = {
+        ".....L......", "....LD......", "...LFD......", "..LFFD......",
+        ".LFFFLLLLLLL", "LFFFFFFFFFFD", "DFFFFFFFFFFD", ".DFFFDDDDDDD",
+        "..DFFD......", "...DFD......", "....DD......", ".....D......",
+    };
     static const GlyphInk inks[] = { { 'F', 1, 1, 1, 0.35 }, { 'L', 1, 1, 1, 0.9 }, { 'D', 0, 0, 0, 0.85 } };
-    static const GlyphInk dark_inks[] = { { 'F', 1, 1, 1, 0.35 }, { 'L', 0, 0, 0, 0.85 }, { 'D', 1, 1, 1, 0.9 } };
-    draw_glyph(cr, x, y, rows, BTD_ARROW_GLYPH_H, on_dark ? dark_inks : inks, G_N_ELEMENTS(inks), !pointing_right);
+    draw_glyph(cr, x, y, pointing_right ? right : left, BTD_ARROW_GLYPH_H, inks, G_N_ELEMENTS(inks));
 }
 
 void
@@ -769,7 +772,7 @@ btd_draw_document_glyph(cairo_t *cr, int x, int y)
         { 't', 0x7a / 255.0, 0x7a / 255.0, 0x7a / 255.0, 1 },
         { 'h', 0, 0, 0, 0.3 },
     };
-    draw_glyph(cr, x, y, rows, BTD_DOCUMENT_GLYPH_H, inks, G_N_ELEMENTS(inks), FALSE);
+    draw_glyph(cr, x, y, rows, BTD_DOCUMENT_GLYPH_H, inks, G_N_ELEMENTS(inks));
 }
 
 void
