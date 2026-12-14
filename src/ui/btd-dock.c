@@ -1505,7 +1505,8 @@ on_draw(GtkWidget *widget, cairo_t *cr, gpointer data)
             any = TRUE;
             draw_cell(dock, cr, s, NULL, dock->running->pdata[s->index], hover, pressed);
         } else if (s->kind == SLOT_TRASH) {
-            BtdItem trash = { .type = BTD_ITEM_FOLDER, .target = (char *)g_get_user_data_dir(),
+            /* a folder that always exists, so the trash is never drawn dimmed as missing */
+            BtdItem trash = { .type = BTD_ITEM_FOLDER, .target = (char *)g_get_home_dir(),
                               .icon = btd_trash_is_full(dock->trash) ? "user-trash-full" : "user-trash",
                               .label = (char *)_("Trash") };
             btd_draw_groove(cr, p, s->rect.x - SEP_W / 2.0 - 1, s->rect.y + 6, s->rect.height - 12);
