@@ -14,9 +14,8 @@ versão por data).
   de trabalho: a sobreposição da 0.3.1 encobria o que a referência mostra.
   No corpo, colunas de 85 px (eram 100, com ícones de 48 px) e ícones mais
   abaixo da borda; a prateleira fica 2 px mais alta.
-- Seta (recolher a prateleira) e documento (nova aba) reproduzidos pixel a
-  pixel do quadro de referência, no tamanho original, junto às pontas da
-  fileira; antes saíam do lugar e as abas se empilhavam umas sobre as
+- Seta (recolher a prateleira) e documento (nova aba) com desenho próprio
+  em pixel art, no tamanho dos da referência, junto às pontas da fileira; antes saíam do lugar e as abas se empilhavam umas sobre as
   outras. No estilo Ladrilhos, as peças das pontas seguem os chanfros da
   prateleira; no Moderno, ficam mais estreitas, com os mesmos glifos.
 - Parar o dock (systemd, SIGTERM) com um diálogo aberto o deixava vivo até
