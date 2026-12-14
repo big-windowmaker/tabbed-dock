@@ -725,11 +725,17 @@ btd_dock_relayout(BtdDock *dock)
     int tile = dock->tile = icon + 16;
     gboolean labels = dock->prefs.show_labels;
     int lw, lh;
+    /* OPENSTEP 4.0 labels its tabs in 12 px Helvetica Bold */
+    pango_font_description_set_absolute_size(dock->tab_font, (style == BTD_STYLE_CLASSIC ? 12 : 13) * PANGO_SCALE);
     PangoLayout *probe = make_layout(dock, "Ág", dock->tab_font);
     pango_layout_get_pixel_size(probe, &lw, &lh);
     g_object_unref(probe);
-    dock->tab_h = style == BTD_STYLE_TILES ? MAX(22, lh + 8) : MAX(26, lh + 12);
-    dock->stub_w = dock->tab_h + 10;
+    if (style == BTD_STYLE_TILES)
+        dock->tab_h = MAX(22, lh + 8);
+    else if (style == BTD_STYLE_CLASSIC)
+        dock->tab_h = MAX(23, lh + 8);
+    else
+        dock->tab_h = MAX(26, lh + 12);
     probe = make_layout(dock, "Ág", dock->label_font);
     pango_layout_get_pixel_size(probe, &lw, &lh);
     g_object_unref(probe);
@@ -737,31 +743,39 @@ btd_dock_relayout(BtdDock *dock)
     if (style == BTD_STYLE_TILES) {
         dock->cell_w = labels ? MAX(tile, icon + 44) : tile;
         dock->cell_h = tile + (labels ? dock->label_h + 2 : 0);
+    } else if (style == BTD_STYLE_CLASSIC) {
+        /* OPENSTEP 4.0 shelf: icons on the marble 18 px below its edge, names
+         * underneath in 85 px columns (48 px icons), the running studs below */
+        dock->cell_w = labels ? icon + 37 : icon + 20;
+        dock->cell_h = 14 + icon + (labels ? 6 + dock->label_h : 5) + 6;
     } else {
-        /* OPENSTEP shelf: icons on the marble, names underneath, room for
-         * the running studs at the bottom */
+        /* icons, names underneath, room for the running dots at the bottom */
         dock->cell_w = labels ? icon + 52 : icon + 20;
         dock->cell_h = 5 + icon + (labels ? 3 + dock->label_h : 0) + 9;
     }
     /* extra room between the icons (Preferences > Appearance > Spacing):
      * the cell grows, the icon stays centred in it */
     dock->cell_w += CLAMP(dock->prefs.icon_spacing, 0, BTD_ICON_SPACING_MAX);
-    dock->shelf_h = dock->cell_h + 8;
+    /* the OPENSTEP shelf ends right under the studs */
+    dock->shelf_h = dock->cell_h + (style == BTD_STYLE_CLASSIC ? 4 : 8);
     dock->shadow = dock->composited ? 4 : 0;
     {
         /* X11 window height: the tallest dock with these fonts (largest
          * icons, labels, either style), so changing them never resizes
          * the window (see position_window) */
         int tlh, llh;
-        PangoLayout *l = make_layout(dock, "Ág", dock->tab_font);
+        PangoFontDescription *tab_font = pango_font_description_copy(dock->tab_font);
+        pango_font_description_set_absolute_size(tab_font, 13 * PANGO_SCALE);
+        PangoLayout *l = make_layout(dock, "Ág", tab_font);
         pango_layout_get_pixel_size(l, NULL, &tlh);
         g_object_unref(l);
+        pango_font_description_free(tab_font);
         l = make_layout(dock, "Ág", dock->label_font);
         pango_layout_get_pixel_size(l, NULL, &llh);
         g_object_unref(l);
         int big = BTD_ICON_SIZE_MAX;
-        int cell = MAX(5 + big + 3 + llh + 9, big + 16 + llh + 2);
-        dock->max_h = dock->shadow + MAX(MAX(26, tlh + 12), MAX(22, tlh + 8)) + cell + 8;
+        int shelf = MAX(14 + big + 6 + llh + 6 + 4, big + 16 + llh + 2 + 8);
+        dock->max_h = dock->shadow + MAX(MAX(26, tlh + 12), MAX(22, tlh + 8)) + shelf;
     }
     dock->shelf_y = dir == BTD_TAB_UP ? dock->shadow + dock->tab_h : 0;
 
@@ -800,10 +814,15 @@ btd_dock_relayout(BtdDock *dock)
         g_object_unref(l);
         max_label = MAX(max_label, lw);
     }
-    int natural_tab = MAX(110, max_label + 2 * (int)BTD_BETA_SLANT + 28);
+    double slant_left, slant_right;
+    btd_tab_geometry(style, dock->tab_h, &slant_left, &slant_right, &dock->tab_overlap);
+    int natural_tab = MAX(110, max_label + (int)ceil(slant_left + slant_right) + 24);
+    /* the end pieces show a top about as wide as the row is tall */
+    double stub = dock->tab_h - 0.5;
+    int stubs_w = (int)ceil(2 * stub + slant_left + slant_right);
     /* the trash closes the shelf on the right, after a groove */
     int trash_w = dock->cell_w + SEP_W;
-    int width = MAX(content_end + trash_w + PAD + 2, 2 * dock->stub_w + (int)n_tabs * natural_tab);
+    int width = MAX(content_end + trash_w + PAD + 2, stubs_w + (int)n_tabs * natural_tab);
     width = MAX(width, 3 * dock->cell_w);
     dock->monitor = choose_monitor(dock);
     if (dock->monitor) {
@@ -845,27 +864,24 @@ btd_dock_relayout(BtdDock *dock)
         width = dock->fill_width;
     add_slot(dock, SLOT_TRASH, width - PAD - 2 - dock->cell_w, ty, dock->cell_w, dock->cell_h, -1);
     int tab_y = dir == BTD_TAB_UP ? dock->shadow : dock->shelf_h;
-    /* Neighbouring tabs overlap by one slope, the left one in front (drawn
-     * right to left), like folder tabs: side by side, their sloped sides
-     * left a V-shaped notch between every two tabs that showed the desktop
-     * (triangles of wallpaper between General, Developer and Documents).
-     * Classic trapezoids also have rounded top corners (4 px): overlapping
-     * by the slope plus that radius closes the notch they leave at the top. */
-    int e = 0;
-    if (dock->prefs.style == BTD_STYLE_TILES)
-        e = (int)BTD_TAB_SLOPE;
-    else if (dock->prefs.style == BTD_STYLE_CLASSIC)
-        e = (int)ceil(BTD_BETA_SLANT * dock->tab_h / 28.0) + 4;
-    dock->tab_overlap = e;
-    add_slot(dock, SLOT_HIDE, 0, tab_y, dock->stub_w + e, dock->tab_h, -1);
-    int tabs_w = width - 2 * dock->stub_w;
-    x = dock->stub_w;
+    /* The row as on the OPENSTEP shelf: the arrow piece, the tabs sharing the
+     * width, the new-tab piece. Each piece reaches tab_overlap px under its
+     * right neighbour at the base and is drawn in front of it (right to
+     * left, the selected tab last); their slopes leave a V-shaped notch
+     * between every two pieces. The outer sides of the end pieces follow
+     * the shelf's: the classic shelf drawn edge to edge has none, so they
+     * lie 1 px past the window. A piece ends 1 px past its joint: the black
+     * side is drawn inside the window's shape (X11 shows nothing outside it). */
+    int e = dock->tab_overlap;
+    int out = style == BTD_STYLE_CLASSIC && dock->prefs.align == BTD_ALIGN_FILL ? 1 : 0;
+    int first = (int)lround(stub + slant_right), last = (int)lround(width - stub - slant_left) + e;
+    add_slot(dock, SLOT_HIDE, -out, tab_y, first + out + 1, dock->tab_h, -1);
     for (guint i = 0; i < n_tabs; i++) {
-        int w = (int)((guint64)tabs_w * (i + 1) / n_tabs) - (int)((guint64)tabs_w * i / n_tabs);
-        add_slot(dock, SLOT_TAB, x - e, tab_y, w + 2 * e, dock->tab_h, (int)i);
-        x += w;
+        int x0 = first + (int)((guint64)(last - first) * i / n_tabs);
+        int x1 = first + (int)((guint64)(last - first) * (i + 1) / n_tabs);
+        add_slot(dock, SLOT_TAB, x0 - e, tab_y, x1 - x0 + e + 1, dock->tab_h, (int)i);
     }
-    add_slot(dock, SLOT_ADD_TAB, width - dock->stub_w - e, tab_y, dock->stub_w + e, dock->tab_h, -1);
+    add_slot(dock, SLOT_ADD_TAB, last - e, tab_y, width - last + e + out, dock->tab_h, -1);
     dock->tabs_end = width;
     dock->width = width;
     int full_h = dock->shadow + dock->tab_h + dock->shelf_h;
@@ -947,7 +963,7 @@ dock_region(BtdDock *dock, int grow)
                                   s->kind != SLOT_HIDE, s->kind != SLOT_ADD_TAB);
             else
                 btd_tab_path(cr, s->rect.x, s->rect.y, s->rect.width, s->rect.height, tab_dir(dock),
-                             dock->palette.radius, dock->palette.style);
+                             dock->palette.radius, dock->palette.style, s->kind != SLOT_HIDE, s->kind != SLOT_ADD_TAB);
             if (grow > 0) {
                 cairo_fill_preserve(cr);
                 cairo_stroke(cr);
@@ -1250,7 +1266,7 @@ cell_icon_pos(BtdDock *dock, const GdkRectangle *r, double *ix, double *iy)
         *iy = r->y + 7;
     } else {
         *ix = r->x + (r->width - dock->prefs.icon_size) / 2.0;
-        *iy = r->y + 5;
+        *iy = r->y + (dock->prefs.style == BTD_STYLE_CLASSIC ? 14 : 5);
     }
 }
 
@@ -1284,6 +1300,7 @@ static void
 draw_cell(BtdDock *dock, cairo_t *cr, Slot *s, const BtdItem *item, AppGroup *group, gboolean is_hover,
           gboolean pressed)
 {
+    g_assert(item || group);
     const BtdPalette *p = &dock->palette;
     int scale = scale_factor(dock), icon_size = dock->prefs.icon_size;
     gboolean active = FALSE, all_min = group && group->windows->len > 0;
@@ -1300,7 +1317,6 @@ draw_cell(BtdDock *dock, cairo_t *cr, Slot *s, const BtdItem *item, AppGroup *gr
     if (dock->prefs.style == BTD_STYLE_TILES) {
         btd_draw_tile(cr, p, s->rect.x + (s->rect.width - dock->tile) / 2.0, s->rect.y, dock->tile, active,
                       pressed || launching, is_hover);
-    g_assert(item || group);
     } else if (dock->prefs.style == BTD_STYLE_MODERN) {
         if (active || pressed || launching || is_hover)
             btd_draw_tile(cr, p, ix - 8, iy - 4, icon_size + 16, active, pressed || launching, is_hover);
@@ -1339,7 +1355,7 @@ draw_cell(BtdDock *dock, cairo_t *cr, Slot *s, const BtdItem *item, AppGroup *gr
                              (int)group->windows->len, all_min);
         label_y = s->rect.y + dock->tile + 1;
     } else {
-        label_y = iy + icon_size + 3;
+        label_y = iy + icon_size + (p->style == BTD_STYLE_CLASSIC ? 6 : 3);
         if (group)
             btd_draw_running(cr, p, s->rect.x + s->rect.width / 2.0, s->rect.y + s->rect.height - 6,
                              (int)group->windows->len, all_min);
@@ -1384,7 +1400,10 @@ draw_tab_slot(BtdDock *dock, cairo_t *cr, Slot *s, gboolean active, gboolean hig
     if (l) {
         int lw, lh;
         pango_layout_get_pixel_size(l, &lw, &lh);
-        int room = s->rect.width - 2 * dock->tab_overlap - 2 * (int)BTD_BETA_SLANT - 8;
+        double slant_left, slant_right;
+        int overlap;
+        btd_tab_geometry(dock->prefs.style, s->rect.height, &slant_left, &slant_right, &overlap);
+        int room = s->rect.width - overlap - (int)ceil(slant_left + slant_right) - 8;
         if (lw > room) {
             pango_layout_set_width(l, MAX(1, room) * PANGO_SCALE);
             pango_layout_set_ellipsize(l, PANGO_ELLIPSIZE_END);
@@ -1392,22 +1411,21 @@ draw_tab_slot(BtdDock *dock, cairo_t *cr, Slot *s, gboolean active, gboolean hig
     }
     /* the selected tab reaches 1 px into the shelf so it looks "in front" */
     int y = s->rect.y - (active && dir == BTD_TAB_DOWN ? 1 : 0), h = s->rect.height + (active ? 1 : 0);
+    gboolean slant_left = s->kind != SLOT_HIDE, slant_right = s->kind != SLOT_ADD_TAB;
     if (dock->prefs.style == BTD_STYLE_CLASSIC)
-        btd_draw_beta_tab(cr, p, s->rect.x, y, s->rect.width, h, active, highlighted, dir, s->kind != SLOT_HIDE,
-                          s->kind != SLOT_ADD_TAB, l);
+        btd_draw_beta_tab(cr, p, s->rect.x, y, s->rect.width, h, active, highlighted, dir, slant_left, slant_right,
+                          dock->prefs.align != BTD_ALIGN_FILL, l);
     else
-        btd_draw_tab(cr, p, s->rect.x, y, s->rect.width, h, active, highlighted, dir, l);
+        btd_draw_tab(cr, p, s->rect.x, y, s->rect.width, h, active, highlighted, dir, slant_left, slant_right, l);
     if (l)
         g_object_unref(l);
-    double cy = s->rect.y + s->rect.height / 2.0 + (dir == BTD_TAB_UP ? 1 : -1);
-    /* The end slots reach tab_overlap px under their neighbour tab: the
-     * glyph stays centred on the stub itself, where nothing covers it. */
+    /* where OPENSTEP puts them: 6 px from the left end, 4 px from the right */
     if (s->kind == SLOT_HIDE)
-        btd_draw_arrow_glyph(cr, p, s->rect.x + dock->stub_w / 2.0 - 2, cy, MIN(16, s->rect.height - 8),
-                             dock->prefs.edge == BTD_EDGE_BOTTOM);
+        btd_draw_arrow_glyph(cr, 6, s->rect.y + (s->rect.height - BTD_ARROW_GLYPH_H + 1) / 2,
+                             dock->prefs.edge == BTD_EDGE_BOTTOM, p->dark_mode || p->style == BTD_STYLE_MODERN);
     else if (s->kind == SLOT_ADD_TAB)
-        btd_draw_document_glyph(cr, p, s->rect.x + dock->tab_overlap + dock->stub_w / 2.0 + 3, cy,
-                                MIN(16, s->rect.height - 9));
+        btd_draw_document_glyph(cr, dock->width - 4 - BTD_DOCUMENT_GLYPH_W,
+                                s->rect.y + (s->rect.height - BTD_DOCUMENT_GLYPH_H + 1) / 2);
 }
 
 /* X11 with a compositor: the parts of the window outside the drawing area

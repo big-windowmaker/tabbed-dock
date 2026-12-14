@@ -30,7 +30,7 @@ typedef struct {
     BtdRGBA accent;
     double radius;                   /* 0 for classic */
     /* OPENSTEP 4.0 beta shelf (classic) */
-    BtdRGBA teal, teal_top, teal_edge, body_top, body_bottom, edge_dark;
+    BtdRGBA teal, teal_edge, body_top, body_bottom, edge_dark;
     cairo_pattern_t *marble;         /* body and selected tab */
     cairo_pattern_t *teal_marble;    /* the other tabs */
 } BtdPalette;
@@ -45,11 +45,19 @@ typedef enum { BTD_TAB_UP, BTD_TAB_DOWN } BtdTabDirection; /* tabs above (bottom
 
 #define BTD_TAB_SLOPE 14.0
 
-/* Path of a NeXT-style tab: sloped S-curved sides. */
+/* Horizontal run of the sloped sides of a tab h px tall (left: lit, right:
+ * shadow) and how far two neighbouring tabs of the row overlap at their base.
+ * The overlap is shorter than the slopes, so a V-shaped notch stays open
+ * between every two tabs, as on the OPENSTEP shelf. */
+void btd_tab_geometry(BtdStyle style, double h, double *left, double *right, int *overlap);
+
+/* Path of a NeXT-style tab: sloped S-curved sides; a side that is not slanted
+ * is vertical (the end pieces of the row). */
 void btd_tab_path(cairo_t *cr, double x, double y, double w, double h, BtdTabDirection dir, double radius,
-                  BtdStyle style);
+                  BtdStyle style, gboolean slant_left, gboolean slant_right);
 void btd_draw_tab(cairo_t *cr, const BtdPalette *p, double x, double y, double w, double h, gboolean active,
-                  gboolean highlighted, BtdTabDirection dir, PangoLayout *label);
+                  gboolean highlighted, BtdTabDirection dir, gboolean slant_left, gboolean slant_right,
+                  PangoLayout *label);
 
 /* Raised (or sunken) bevelled rectangle, NSDrawButton-like. */
 void btd_draw_bevel(cairo_t *cr, const BtdPalette *p, double x, double y, double w, double h, gboolean sunken);
@@ -67,20 +75,25 @@ void btd_draw_shadow(cairo_t *cr, double x, double y, double w, double size, Btd
 PangoFontDescription *btd_font_new(gboolean bold, double px);
 
 /* OPENSTEP 4.0 beta look (style classic): marble textures, trapezoid tabs
- * that are wider at the base, with rounded top corners, a lit left edge and a
- * dark right edge; neighbouring tabs overlap (btd-dock.c, tab_overlap). */
-#define BTD_BETA_SLANT 10.0
+ * that are wider at the base, with rounded top corners, a white left edge and
+ * a black right edge; neighbouring tabs overlap at the base (btd_tab_geometry).
+ * The side of an end piece that is not slanted gets a line only with
+ * outer_edges (a shelf that does not run edge to edge). */
 cairo_pattern_t *btd_marble_pattern(double r, double g, double b, double amplitude, guint seed);
 void btd_beta_tab_path(cairo_t *cr, double x, double y, double w, double h, BtdTabDirection dir,
                        gboolean slant_left, gboolean slant_right);
 void btd_draw_beta_tab(cairo_t *cr, const BtdPalette *p, double x, double y, double w, double h, gboolean active,
                        gboolean highlighted, BtdTabDirection dir, gboolean slant_left, gboolean slant_right,
-                       PangoLayout *label);
+                       gboolean outer_edges, PangoLayout *label);
 void btd_draw_beta_shelf(cairo_t *cr, const BtdPalette *p, double x, double y, double w, double h, double gap_x,
                          double gap_w, BtdTabDirection dir, gboolean edges);
-/* glyphs of the two end buttons: an outlined arrow and a small document */
-void btd_draw_arrow_glyph(cairo_t *cr, const BtdPalette *p, double cx, double cy, double size, gboolean pointing_right);
-void btd_draw_document_glyph(cairo_t *cr, const BtdPalette *p, double cx, double cy, double size);
+/* Glyphs of the two end pieces, copied pixel for pixel from OPENSTEP 4.0: an
+ * embossed arrow and a page of text, drawn 1:1 with (x, y) their top-left. */
+#define BTD_ARROW_GLYPH_H 12
+#define BTD_DOCUMENT_GLYPH_W 16
+#define BTD_DOCUMENT_GLYPH_H 16
+void btd_draw_arrow_glyph(cairo_t *cr, int x, int y, gboolean pointing_right, gboolean on_dark);
+void btd_draw_document_glyph(cairo_t *cr, int x, int y);
 /* sunken frame behind the icon of the focused application (no tiles) */
 void btd_draw_selection_well(cairo_t *cr, const BtdPalette *p, double x, double y, double w, double h);
 
