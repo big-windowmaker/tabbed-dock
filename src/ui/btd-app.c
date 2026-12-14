@@ -144,6 +144,16 @@ on_term(gpointer app)
     if (the_dock)
         btd_dock_save_now(the_dock);
     g_application_quit(G_APPLICATION(app));
+    /* an open dialog's gtk_dialog_run() loop would hold the process until
+     * systemd's SIGKILL: cancel it so the quit is reached */
+    GList *windows = gtk_window_list_toplevels();
+    /* a response handler may destroy other toplevels of the list */
+    for (GList *w = windows; w; w = w->next)
+        g_object_ref(w->data);
+    for (GList *w = windows; w; w = w->next)
+        if (GTK_IS_DIALOG(w->data))
+            gtk_dialog_response(GTK_DIALOG(w->data), GTK_RESPONSE_DELETE_EVENT);
+    g_list_free_full(windows, g_object_unref);
     return G_SOURCE_CONTINUE;
 }
 

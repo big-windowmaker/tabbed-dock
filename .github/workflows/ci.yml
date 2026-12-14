@@ -24,7 +24,7 @@ jobs:
           # transação. O que já baixou fica no cache, então repetir sai barato.
           for attempt in 1 2 3; do
             pacman -Syu --noconfirm --needed base-devel git meson gettext gtk3 gtk-layer-shell \
-              wayland wayland-protocols libx11 libxext librsvg xorg-server-xvfb dbus desktop-file-utils \
+              wayland wayland-protocols libx11 libxext librsvg xorg-server-xvfb xdotool dbus desktop-file-utils \
               && break
             if [ "$attempt" -eq 3 ]; then
               echo "::error::pacman falhou em 3 tentativas"

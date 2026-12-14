@@ -4,10 +4,11 @@
 # Control API of the dock (D-Bus actions, btd-control.c) and the dock-app
 # controller's command line (--set), on a private X server and session bus:
 # the arrows' order, the edge, persistence in dock.conf, an invalid value,
-# and the configuration edited with no dock running. TAP; skipped without
-# Xvfb or dbus-daemon.
+# the configuration edited with no dock running, and SIGTERM with a dialog
+# open (needs xdotool). TAP; skipped without Xvfb or dbus-daemon.
 #
 #   test-control.sh DOCK DOCKAPP
+# shellcheck disable=SC2016,SC2329 # wait_for evaluates its quoted argument; the EXIT trap calls cleanup
 set -u
 dock=$1 dockapp=$2
 n=0 failed=0
@@ -56,7 +57,7 @@ state() { "$dock" --print-state 2>/dev/null | grep -o 'edge=[a-z]* align=[a-z]*'
 key() { sed -n "s/^$1=//p" "$conf" 2>/dev/null; }
 wait_for() { for _ in $(seq 50); do eval "$1" && return 0; sleep 0.1; done; return 1; }
 
-echo "1..12"
+echo "1..13"
 # No dock: the controller edits the file (the dock's defaults, nothing lost)
 "$dockapp" --set alignment=left
 wait_for '[ "$(key Alignment)" = left ]'
@@ -91,4 +92,36 @@ check "the alignment state is on the bus" "$(echo "$desc" | grep -o "'center'")"
 "$dock" --quit
 wait_for '! "$dock" --print-state >/dev/null 2>&1'
 check "saved on quit" "$(key Alignment)/$(key Position)" "center/bottom"
+# SIGTERM (systemd stopping the dock) while a dialog runs its own loop
+if command -v xdotool >/dev/null; then
+	LANGUAGE=C "$dock" >>"$tmp/dock.log" 2>&1 &
+	dock_pid=$!
+	pids+=("$dock_pid")
+	wait_for '"$dock" --print-state 2>/dev/null | grep -q "^slot add-tab"'
+	wait_for '"$dock" --print-state 2>/dev/null | grep -q "^origin="'
+	# the new-tab piece on the screen: the dock sits inside a monitor-wide
+	# window, offset_x across and (bottom edge) the spare height down
+	read -r cx cy < <("$dock" --print-state 2>/dev/null | awk '
+		/^origin=/ { split(substr($1, 8), o, ",") }
+		/^x11_area / { split($2, a, "=") }
+		/^geometry=/ { split(substr($1, 10), g, "x") }
+		/^surface=/ { split(substr($1, 9), w, "x") }
+		/^slot add-tab / { x = $4; y = $5; sw = $6; sh = $7 }
+		END { print o[1] + a[2] + x + sw - 12, o[2] + w[2] - g[2] + y + int(sh / 2) }')
+	xdotool mousemove "$cx" "$cy" click 1
+	if timeout 5 xdotool search --sync --onlyvisible --name '^New Tab$' >/dev/null; then
+		kill -TERM "$dock_pid"
+		if wait_for '! kill -0 "$dock_pid" 2>/dev/null'; then
+			ok "SIGTERM with the New Tab dialog open quits"
+		else
+			not_ok "SIGTERM with the New Tab dialog open quits (still running after 5 s)"
+			kill -KILL "$dock_pid"
+		fi
+	else
+		not_ok "SIGTERM with the New Tab dialog open quits (the dialog did not open)"
+	fi
+else
+	n=$((n + 1))
+	echo "ok $n # SKIP xdotool missing"
+fi
 exit $failed

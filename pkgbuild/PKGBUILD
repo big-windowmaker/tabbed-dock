@@ -20,9 +20,10 @@ license=('GPL-2.0-or-later')
 depends=('glibc' 'glib2' 'gtk3' 'gdk-pixbuf2' 'cairo' 'pango' 'librsvg'
 	'libx11' 'libxext' 'wayland' 'gtk-layer-shell' 'hicolor-icon-theme')
 makedepends=('git' 'meson' 'gettext' 'wayland-protocols')
-# control/fullwidth: Xvfb, dbus-daemon e gdbus; sigterm-startup: python3
+# control/fullwidth: Xvfb, dbus-daemon e gdbus (e xdotool para o SIGTERM com
+# diálogo aberto); sigterm-startup: python3
 # (cada teste é pulado sem o que precisa)
-checkdepends=('xorg-server-xvfb' 'dbus' 'python')
+checkdepends=('xorg-server-xvfb' 'dbus' 'python' 'xdotool')
 optdepends=(
 	'big-wm-session: sessão Window Maker (X11), com o controlador no Dock'
 	'big-wm-wayland: sessão wlmaker (Wayland)'
