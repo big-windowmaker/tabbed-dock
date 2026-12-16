@@ -17,8 +17,11 @@ Rodam nesta máquina, isolados dela: `run-in.sh` abre namespaces próprios de
 usuário, PIDs, rede e montagens (`unshare`, sem root), com `HOME`,
 `XDG_RUNTIME_DIR` e barramento D-Bus do teste. O `pkill` dos roteiros só
 alcança os processos do teste. O `/tmp` é privado (o X de teste não toca o
-socket do X da sessão), e o teste não vê `/dev/input` nem o barramento do
-sistema: não lê o teclado da máquina e não alcança o logind.
+socket do X da sessão); `/dev/input`, `/run/dbus` e `/run/user` ficam vazios
+(o teste não lê o teclado da máquina nem alcança o logind ou o barramento da
+sessão); a pasta pessoal fica só para leitura, menos o laboratório. Por isso o
+clone e o laboratório não podem estar em `/tmp`, e só uma suíte por vez usa o
+mesmo laboratório.
 
 Usam o Window Maker, o wlmaker e o big-wm instalados no sistema; o dock vem do
 clone, compilado por `build-dock.sh` num prefixo do laboratório. Cada sessão

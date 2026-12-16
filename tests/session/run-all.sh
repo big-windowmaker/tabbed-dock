@@ -15,8 +15,8 @@ DOCK_BUILD=asan ./build-dock.sh >"$lab/work/build-asan.log" 2>&1 ||
 broken=()
 # os testes do meson com sanitizers; o "static" confere os caminhos de um
 # prefixo de pacote, não o do laboratório
-mapfile -t unit < <(meson test -C "$lab/build/asan" --list 2>/dev/null | grep -vx 'big-wm-tabbed-dock:static')
-if ! LSAN_OPTIONS=suppressions=$PWD/lsan.supp:print_suppressions=0 \
+mapfile -t unit < <(meson test -C "$lab/build/asan" --list 2>/dev/null | grep -vxE '(big-wm-tabbed-dock:)?static')
+if ! LSAN_OPTIONS=suppressions=$PWD/lsan.supp:print_suppressions=0 UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1 \
 	meson test -C "$lab/build/asan" --print-errorlogs "${unit[@]}" >"$lab/work/run-meson-asan.log" 2>&1; then
 	broken+=(meson-asan)
 fi

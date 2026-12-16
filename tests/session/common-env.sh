@@ -24,7 +24,7 @@ export PATH=$prefix/bin:$WORK/bin:$PATH
 export XDG_DATA_DIRS=$prefix/share:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}
 export LANG=${LANG:-pt_BR.UTF-8} LANGUAGE='' NO_AT_BRIDGE=1 GTK_USE_PORTAL=0
 export XDG_CONFIG_HOME=$HOME/.config XDG_DATA_HOME=$HOME/.local/share XDG_CACHE_HOME=$HOME/.cache
-unset DISPLAY WAYLAND_DISPLAY DBUS_SESSION_BUS_ADDRESS XDG_SESSION_ID
+unset DISPLAY WAYLAND_DISPLAY DBUS_SESSION_BUS_ADDRESS XDG_SESSION_ID TMPDIR
 rm -rf "$HOME" "$XDG_RUNTIME_DIR"
 mkdir -p "$HOME" "$XDG_RUNTIME_DIR" "$WORK/bin"
 install -Dm600 "$BTD_TESTS/dock.conf" "$XDG_CONFIG_HOME/big-tabbed-dock/dock.conf"

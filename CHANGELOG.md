@@ -14,7 +14,8 @@ versão por data).
   (`src/core/btd-file.c`).
 - A Lixeira é consultada sem bloquear o início. No primeiro acesso da
   sessão o gvfs sobe o `gvfsd-trash`, e o dock esperava por ele.
-- `--print-state` mostra a Lixeira (`trash=N` e `slot trash`); a lista de
+- `--print-state` mostra a Lixeira (`trash=N`, -1 enquanto ela não foi
+  encontrada, e `slot trash`); a lista de
   nomes não tinha esse tipo, e a leitura passava do fim dela.
 - Os testes de sessão (`tests/session/`) rodam na própria máquina, em
   namespaces isolados, em vez de contêineres, e incluem o `meson test` com

@@ -8,6 +8,11 @@ src=$(cd "$(dirname "$0")/../.." && pwd)
 lab=${BTD_LAB:-${XDG_CACHE_HOME:-$HOME/.cache}/tabbed-dock}
 name=${DOCK_BUILD:-dock}
 build=$lab/build/$name
+# um build de outro clone (ou dos antigos contêineres) não serve: refaz
+info=$build/meson-info/meson-info.json
+if [ -e "$info" ] && ! grep -qF "\"source\": \"$src\"" "$info"; then
+	rm -rf "$build"
+fi
 if [ ! -d "$build" ]; then
 	if [ "$name" = asan ]; then
 		opts=(-Dbuildtype=debug "-Db_sanitize=address,undefined")
