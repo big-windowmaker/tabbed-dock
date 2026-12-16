@@ -1,9 +1,12 @@
 #!/bin/bash
 # SPDX-License-Identifier: GPL-2.0-or-later
-set -u
-big-wm-tabbed-dock >/work/dock-x11.log 2>&1 &
-sleep 3
-big-wm-tabbed-dock --print-state
-import -window root /shots/x11-en-US-first.png
-xprop -name "Big Tabbed Dock" _NET_WM_WINDOW_TYPE _NET_WM_STRUT_PARTIAL WM_CLASS 2>&1
-cat /work/dock-x11.log
+# Primeira execução em inglês (LANG=en_US.UTF-8): nomes das abas traduzidos
+# pelo catálogo, janela do tipo DOCK.
+. "$BTD_TESTS/lib.sh"
+export RESULTS=$WORK/x11en-results.tsv; : >"$RESULTS"
+big-wm-tabbed-dock >"$WORK/dock-x11en.log" 2>&1 & wait_for 10 state
+labels=$(state | awk -F'"' '$1 ~ /^tab / { printf "%s;", $2 }')
+check "x11 en_US: abas padrão em inglês" "$labels" test "$labels" = "General;Developer;Documents;Temporary;"
+check "x11 en_US: tipo DOCK" "_NET_WM_WINDOW_TYPE_DOCK" bash -c 'xprop -name "Big Tabbed Dock" _NET_WM_WINDOW_TYPE | grep -q DOCK'
+import -window root "$SHOTS/x11-en-US-first.png"
+big-wm-tabbed-dock --quit

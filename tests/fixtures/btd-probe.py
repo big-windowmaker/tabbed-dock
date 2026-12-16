@@ -7,7 +7,7 @@ import gi
 gi.require_version('Gtk', '3.0')
 from gi.repository import Gtk, GLib, Gio
 
-LOG = os.environ.get('BTD_PROBE_LOG', '/work/probe.log')
+LOG = os.environ['BTD_PROBE_LOG']
 
 def log(msg):
     with open(LOG, 'a') as f:

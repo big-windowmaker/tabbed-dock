@@ -35,10 +35,11 @@ tabbed-dock/
 
 ## Por que C + GTK 3 (medido)
 
-Mesmas condições (contêiner, sessão X11 Xvfb+Window Maker e Wayland wlmaker
-headless), dock C contra um equivalente mínimo em Python + GTK 3
-(`tabbed-dock/tests/fixtures/python-baseline.py`: janela dock/layer-shell,
-área cairo, 6 ícones do tema):
+Medido quando a linguagem foi escolhida, nas mesmas condições (contêiner,
+sessão X11 Xvfb+Window Maker e Wayland wlmaker headless), dock C contra um
+equivalente mínimo em Python + GTK 3 (`tests/fixtures/python-baseline.py`:
+janela dock/layer-shell, área cairo, 6 ícones do tema). As medições da
+versão atual estão em [testes.md](testes.md#medições):
 
 | | C + GTK 3 (dock completo) | Python + GTK 3 (mínimo) |
 |---|---|---|

@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 # Fonte de arrasto de teste (como um gerenciador de arquivos): arrasta os
 # arquivos da linha de comando como text/uri-list, oferecendo COPY e MOVE.
+import os
 import sys
 import gi
 gi.require_version('Gtk', '3.0')
@@ -21,7 +22,7 @@ def get(widget, ctx, sel, info, time):
 
 def end(widget, ctx):
     # A MOVE would mean "delete the source": record what the dock chose.
-    with open('/work/drag-action.txt', 'w') as f:
+    with open(os.environ['BTD_DRAG_LOG'], 'w') as f:
         f.write(str(ctx.get_selected_action()))
 
 b.connect('drag-data-get', get)

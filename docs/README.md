@@ -12,8 +12,7 @@ OPENSTEP 4.0 (fim de 1995) e abandonou antes do 4.0 final.
 > **Capturas reais**, feitas pelos testes automatizados: X11 = Xvfb + Window
 > Maker 0.96 com a configuração do Big WindowMaker; Wayland = wlmaker (branch
 > `big-wm/protocols`) no backend headless com renderização por software.
-> Nenhuma é montagem. A VM de testes do projeto **não** foi usada (ver
-> [testes.md](testes.md)).
+> Nenhuma é montagem (ver [testes.md](testes.md)).
 
 ## O que faz
 
@@ -54,7 +53,7 @@ OPENSTEP 4.0 (fim de 1995) e abandonou antes do 4.0 final.
 
 ## Capturas reais
 
-Todas feitas pelos testes de sessão em contêiner (ver [testes.md](testes.md));
+Todas feitas pelos testes de sessão (ver [testes.md](testes.md));
 idioma pt_BR, papel de parede e temas do Big WindowMaker.
 
 | | |
@@ -76,7 +75,7 @@ idioma pt_BR, papel de parede e temas do Big WindowMaker.
 | [arquitetura.md](arquitetura.md) | Arquitetura, decisões (C + GTK 3, medido), segurança, desempenho |
 | [x11-wayland.md](x11-wayland.md) | Diferenças entre as sessões, limitações honestas e o que falta no wlmaker |
 | [uso-e-configuracao.md](uso-e-configuracao.md) | Compilar, instalar, configurar, linha de comando, coexistência, reverter |
-| [testes.md](testes.md) | Como testar, resultados reais, medições antes/depois e método |
+| [testes.md](testes.md) | Como testar, o que cada suíte verifica e medições |
 | [propostas/](propostas/) | Patches propostos para o wlmaker e diffs para pacotes/ISO (não aplicados) |
 
 ## Uso rápido
