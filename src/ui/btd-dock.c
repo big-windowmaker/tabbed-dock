@@ -1872,7 +1872,7 @@ on_query_tooltip(GtkWidget *w, int x, int y, gboolean keyboard, GtkTooltip *tool
         if (s->index < 9 && dock->shortcuts_grabbed)
             g_string_append_printf(text, "\nSuper+Alt+%d", s->index + 1);
     } else if (s->kind == SLOT_TRASH) {
-        guint n = btd_trash_count(dock->trash);
+        guint n = (guint)MAX(btd_trash_count(dock->trash), 0); /* not found yet: shown empty */
         g_string_append(text, _("Trash"));
         if (n == 0)
             g_string_append_printf(text, "\n%s", _("Empty"));

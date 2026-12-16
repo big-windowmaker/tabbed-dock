@@ -156,10 +156,10 @@ btd_trash_is_full(BtdTrash *t)
     return t && t->count > 0;
 }
 
-guint
+int
 btd_trash_count(BtdTrash *t)
 {
-    return t ? t->count : 0;
+    return t && t->trash ? (int)t->count : -1;
 }
 
 void

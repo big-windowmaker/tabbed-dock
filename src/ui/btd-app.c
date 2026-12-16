@@ -204,7 +204,7 @@ print_dock_state(GApplicationCommandLine *cl, BtdDock *d)
     int ww = 0, wh = 0;
     gtk_window_get_size(GTK_WINDOW(d->window), &ww, &wh);
     g_string_append_printf(s, "surface=%dx%d menu_open=%d\n", ww, wh, d->menu && gtk_widget_get_visible(d->menu));
-    g_string_append_printf(s, "trash=%u\n", btd_trash_count(d->trash));
+    g_string_append_printf(s, "trash=%d\n", btd_trash_count(d->trash));
     if (d->monitor) {
         GdkRectangle g;
         gdk_monitor_get_geometry(d->monitor, &g);

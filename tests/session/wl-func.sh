@@ -113,7 +113,9 @@ fi
 grim "$S/wl-07-maximized.png"
 pkill -f btd-probe.py
 
-# lixeira pelo gvfs (trash:///): contada depois do início, seguida pelo monitor
+# lixeira pelo gvfs (trash:///): -1 até ser encontrada depois do início, depois
+# seguida pelo monitor
+wait_for 5 bash -c '! big-wm-tabbed-dock --print-state | grep -qx trash=-1'
 check "wayland: lixeira vazia" "$(state | grep '^trash=')" state_has '^trash=0$'
 echo x >"$HOME/descartado.txt"
 gio trash "$HOME/descartado.txt"

@@ -93,8 +93,9 @@ check "the alignment state is on the bus" "$(echo "$desc" | grep -o "'center'")"
 slots=$("$dock" --print-state 2>/dev/null | awk '$1 == "slot" { print $2 }')
 unknown=$(grep -cvxE 'tab|add-tab|item|running|groove|hide|trash' <<<"$slots")
 check "--print-state names every slot kind (unknown/trash)" "$unknown/$(grep -cx trash <<<"$slots")" "0/1"
-# the trash: counted once the dock has started, then followed by its monitor
+# the trash: -1 until it is found after the start, then followed by its monitor
 trash_count() { "$dock" --print-state 2>/dev/null | sed -n 's/^trash=//p'; }
+wait_for '[ "$(trash_count)" != -1 ]'
 check "an empty trash" "$(trash_count)" 0
 echo x >"$tmp/discarded"
 gio trash "$tmp/discarded"
