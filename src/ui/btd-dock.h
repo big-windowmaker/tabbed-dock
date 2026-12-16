@@ -21,6 +21,7 @@ typedef enum {
     SLOT_RUNNING_GROOVE,
     SLOT_HIDE,     /* arrow button at the start of the tab row */
     SLOT_TRASH,    /* the trash, at the right end of the shelf */
+    N_SLOT_KINDS,
 } SlotKind;
 
 typedef struct {

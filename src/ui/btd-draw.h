@@ -55,6 +55,9 @@ void btd_tab_geometry(BtdStyle style, double h, double *left, double *right, int
  * is vertical (the end pieces of the row). */
 void btd_tab_path(cairo_t *cr, double x, double y, double w, double h, BtdTabDirection dir, double radius,
                   BtdStyle style, gboolean slant_left, gboolean slant_right);
+/* Vertical extent btd_draw_tab fills in a tab box (y, h): an inactive tab is
+ * 2 px shorter on its outer side, the one away from the shelf. */
+void btd_tab_box(double y, double h, gboolean active, BtdTabDirection dir, double *box_y, double *box_h);
 void btd_draw_tab(cairo_t *cr, const BtdPalette *p, double x, double y, double w, double h, gboolean active,
                   gboolean highlighted, BtdTabDirection dir, gboolean slant_left, gboolean slant_right,
                   PangoLayout *label);

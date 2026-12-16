@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="https://github.com/big-windowmaker/tabbed-dock/actions/workflows/ci.yml"><img src="https://github.com/big-windowmaker/tabbed-dock/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <img src="https://img.shields.io/badge/vers%C3%A3o-0.4.1-informational" alt="Versão 0.4.1">
+  <img src="https://img.shields.io/badge/vers%C3%A3o-0.4.2-informational" alt="Versão 0.4.2">
   <img src="https://img.shields.io/badge/licen%C3%A7a-GPL--2.0--or--later-blue" alt="Licença GPL-2.0-or-later">
   <img src="https://img.shields.io/badge/sess%C3%B5es-X11%20%7C%20Wayland-555" alt="X11 e Wayland">
 </p>
@@ -185,11 +185,11 @@ O `meson test` roda 15 conjuntos: o núcleo (`model`, `config`, `desktop`, `coex
 os ícones do Window Maker em volta (`fullwidth`), regras estáticas (`static`: início automático só nas
 sessões do Big WindowMaker, nenhum shell para abrir aplicativos, traduções completas, caminhos de instalação)
 e o encerramento durante o início (`sigterm-startup`). Os de sessão sobem um Xvfb e um barramento D-Bus
-próprios e são pulados sem `Xvfb`, `dbus-daemon` ou `python3` (o caso do SIGTERM com diálogo aberto, sem `xdotool`). Os roteiros de sessão completa (X11 e
+próprios e são pulados sem `Xvfb`, `dbus-daemon` ou `python3` (a forma da janela e o SIGTERM com diálogo aberto, sem `xdotool`). Os roteiros de sessão completa (X11 e
 wlmaker) ficam em [`tests/session/`](tests/session/) e estão descritos em [docs/testes.md](docs/testes.md).
 
 **Pacote do Arch/Manjaro** ([`pkgbuild/PKGBUILD`](pkgbuild/PKGBUILD)). Sem `TABBED_DOCK_SOURCE`, ele
-compila a tag da versão (`v0.4.1`). Para empacotar o que está no seu clone, aponte para o commit:
+compila a tag da versão (`v0.4.2`). Para empacotar o que está no seu clone, aponte para o commit:
 
 ```sh
 cd pkgbuild
@@ -200,7 +200,7 @@ O makepkg clona o repositório local, então o pacote leva só o que já foi **c
 commit atual mesmo com um espelho antigo em cache, e o `-f` refaz o pacote, que mantém a mesma versão. Se
 antes você compilou com a fonte padrão, apague o espelho `pkgbuild/tabbed-dock/` (e `pkgbuild/src/`);
 senão o makepkg para com "não é um clone de".
-O pacote usa `epoch=1` (`1:0.4.1`), porque antes o dock vinha dentro do big-wm com versão por data. O CI
+O pacote usa `epoch=1` (`1:0.4.2`), porque antes o dock vinha dentro do big-wm com versão por data. O CI
 compila, testa, empacota e roda o `namcap` a cada push.
 
 ## 🚀 Usar
@@ -342,7 +342,7 @@ Ainda com problema? Abra uma [issue](https://github.com/big-windowmaker/tabbed-d
 | [docs/uso-e-configuracao.md](docs/uso-e-configuracao.md) | Instalar, configurar, linha de comando, coexistência, reverter |
 | [docs/x11-wayland.md](docs/x11-wayland.md) | Diferenças entre as sessões e o que falta no wlmaker |
 | [docs/arquitetura.md](docs/arquitetura.md) | Arquitetura, decisões, segurança e desempenho |
-| [docs/testes.md](docs/testes.md) | Como testar e resultados |
+| [docs/testes.md](docs/testes.md) | Como testar, o que cada suíte verifica e medições |
 | [docs/referencias.md](docs/referencias.md) | Pesquisa histórica sobre a prateleira do OPENSTEP |
 | `docs/01-…` a `docs/21-…`, [RELATORIO-FINAL.md](docs/RELATORIO-FINAL.md) | As etapas do controlador e do redesenho dele |
 | [CHANGELOG.md](CHANGELOG.md) | Mudanças por versão |

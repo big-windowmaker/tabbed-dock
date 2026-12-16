@@ -34,6 +34,7 @@
 #include "btd-defaults.h"
 #include "btd-dockapp.h"
 #include "btd-dockapp-draw.h"
+#include "btd-file.h"
 #include "btd-about.h"
 
 #define DOCK_APP_ID "io.github.big_windowmaker.TabbedDock"
@@ -1067,7 +1068,7 @@ wlm_write(DockApp *d)
     char *prefs = btd_dockapp_wlm_prefs_text(&d->st);
     if (g_strcmp0(prefs, d->wlm_written) != 0) {
         GError *err = NULL;
-        if (g_file_set_contents(d->wlm_prefs, prefs, -1, &err)) {
+        if (btd_file_replace(d->wlm_prefs, prefs, -1, 0644, &err)) {
             g_free(d->wlm_written);
             d->wlm_written = g_strdup(prefs);
         } else {
@@ -1079,7 +1080,7 @@ wlm_write(DockApp *d)
     char *choices = btd_dockapp_wlm_choices_text(&d->st);
     char *old = NULL;
     if (!g_file_get_contents(d->wlm_choices, &old, NULL, NULL) || g_strcmp0(old, choices) != 0)
-        g_file_set_contents(d->wlm_choices, choices, -1, NULL);
+        btd_file_replace(d->wlm_choices, choices, -1, 0644, NULL);
     g_free(old);
     g_free(choices);
 }

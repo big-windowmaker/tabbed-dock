@@ -1,37 +1,48 @@
 #!/bin/bash
 # SPDX-License-Identifier: GPL-2.0-or-later
-# Ambiente X11 de teste: Xvfb + Window Maker com a configuração do Big WindowMaker.
-# Uso (no contêiner): x11-env.sh <script-de-teste> [args]
-set -u
-export HOME=/work/home-x11 LANG=${LANG:-pt_BR.UTF-8} LANGUAGE='' XDG_CURRENT_DESKTOP=WindowMaker NO_AT_BRIDGE=1
-export XDG_RUNTIME_DIR=/tmp/xdg-x11 XDG_CONFIG_HOME=/work/home-x11/.config
-rm -rf "$HOME"; mkdir -p "$HOME" "$XDG_RUNTIME_DIR"; chmod 700 "$XDG_RUNTIME_DIR"
-sed -i -E 's/^#(pt_BR|en_US)\.UTF-8/\1.UTF-8/' /etc/locale.gen; locale-gen >/dev/null 2>&1
-# big-wm e o dock instalados como num sistema real
-make -s -C /src install-session install-themes DESTDIR=/ >/dev/null 2>&1 || echo "aviso: make install falhou"
-meson install -C /build/${DOCK_BUILD:-dock} --quiet >/dev/null 2>&1 || echo "aviso: meson install falhou"
-xdg-user-dirs-update >/dev/null 2>&1; mkdir -p "$HOME/Documents" "$HOME/Downloads" "$HOME/Pictures"
-# dockapps do Big WindowMaker não existem neste contêiner: stubs evitam os
-# diálogos de erro do Window Maker nas capturas
+# Ambiente X11 de teste: Xvfb + Window Maker com a configuração do Big
+# WindowMaker. Por run-in.sh: x11-env.sh <comando> [args]; OUTPUTS=2 para
+# dois monitores lado a lado.
+. "$BTD_TESTS/common-env.sh" x11 Xvfb wmaker big-wm-firstrun xdotool xprop xrandr xwininfo cvt magick xterm python3 dbus-run-session
+export XDG_CURRENT_DESKTOP=WindowMaker
+xdg-user-dirs-update >/dev/null 2>&1
+mkdir -p "$HOME/Documents" "$HOME/Downloads" "$HOME/Pictures"
+# os dockapps do Big WindowMaker que faltarem viram stubs: sem eles o
+# Window Maker abre diálogos de erro nas capturas
 for p in wmclock wmsystemtray wmcpuload wmmemload wmnet wmix; do
-	command -v $p >/dev/null || printf '#!/bin/sh\nexec sleep 100000\n' >/usr/local/bin/$p
-	chmod +x /usr/local/bin/$p 2>/dev/null
+	command -v "$p" >/dev/null || printf '#!/bin/sh\nexec sleep 100000\n' >"$WORK/bin/$p"
+	[ -e "$WORK/bin/$p" ] && chmod +x "$WORK/bin/$p"
 done
 W=${W:-1600} H=${H:-900}
-if [ "${XINERAMA:-0}" = 1 ]; then
-	# dois monitores lado a lado (o GTK 3 os vê pelo Xinerama)
-	Xvfb :1 +xinerama -extension RANDR -screen 0 $((W / 2))x${H}x24 -screen 1 $((W / 2))x${H}x24 >/work/xvfb.log 2>&1 &
+if [ "${OUTPUTS:-1}" = 2 ]; then
+	# O GTK 3 só vê monitores pelo RandR, e o Xvfb tem uma saída só: o Xorg com
+	# o driver dummy (16 saídas virtuais) roda sem root e sem a configuração do host.
+	if [ ! -e /usr/lib/xorg/modules/drivers/dummy_drv.so ]; then
+		echo "falta o pacote xf86-video-dummy" >&2
+		exit 1
+	fi
+	printf 'Section "Device"\n\tIdentifier "dummy"\n\tDriver "dummy"\n\tVideoRam 65536\nEndSection\n' >"$WORK/xorg-dummy.conf"
+	printf 'Section "Screen"\n\tIdentifier "screen"\n\tDevice "dummy"\n\tSubSection "Display"\n\t\tVirtual %d %d\n\tEndSubSection\nEndSection\n' \
+		"$W" "$H" >>"$WORK/xorg-dummy.conf"
+	mkdir -p "$WORK/xorg.conf.d"
+	exec 3< <(/usr/lib/Xorg -displayfd 1 -noreset -nolisten tcp -config "$WORK/xorg-dummy.conf" \
+		-configdir "$WORK/xorg.conf.d" -logfile "$WORK/xorg.log" 2>"$WORK/xvfb.log")
 else
-	Xvfb :1 -screen 0 ${W}x${H}x24 +extension RANDR >/work/xvfb.log 2>&1 &
+	exec 3< <(Xvfb -displayfd 1 -screen 0 "${W}x${H}x24" +extension RANDR -nolisten tcp 2>"$WORK/xvfb.log")
 fi
-export DISPLAY=:1
-for _ in $(seq 50); do xwininfo -root >/dev/null 2>&1 && break; sleep 0.2; done
+read -r -t 15 display <&3 || { echo "o servidor X não subiu ($WORK/xvfb.log)" >&2; exit 1; }
+export DISPLAY=:$display
+if [ "${OUTPUTS:-1}" = 2 ]; then
+	half=$((W / 2))
+	read -r -a mode < <(cvt "$half" "$H" 60 | awk '/^Modeline/ { $1 = ""; $2 = ""; print }')
+	xrandr --newmode "${half}x$H" "${mode[@]}"
+	xrandr --addmode DUMMY0 "${half}x$H"
+	xrandr --addmode DUMMY1 "${half}x$H"
+	xrandr --output DUMMY0 --mode "${half}x$H" --pos 0x0 --primary --output DUMMY1 --mode "${half}x$H" --pos "${half}x0"
+	# a saída ligada só passa a "connected", que o GDK exige, numa nova consulta
+	xrandr >/dev/null
+fi
 big-wm-firstrun x11 >/dev/null 2>&1
-wmaker >/work/wmaker.log 2>&1 &
+wmaker >"$WORK/wmaker.log" 2>&1 &
 sleep 4
-if [ "${DOCK_BUILD:-}" = asan ]; then
-	printf "leak:libfontconfig\nleak:libdbus\nleak:libgobject\nleak:libgtk-3\nleak:libgdk-3\nleak:libglib\nleak:libpango\nleak:libcairo\nleak:libX11\nleak:libpixman\nleak:libharfbuzz\nleak:librsvg\nleak:libgio\nleak:libwayland\nleak:libgtk-layer-shell\n" >/work/lsan.supp
-	export ASAN_OPTIONS=detect_leaks=1:log_path=/work/asan LSAN_OPTIONS=suppressions=/work/lsan.supp UBSAN_OPTIONS=print_stacktrace=1:log_path=/work/ubsan
-	rm -f /work/asan.* /work/ubsan.*
-fi
-exec timeout ${TEST_TIMEOUT:-420} dbus-run-session -- "$@"
+exec timeout "${TEST_TIMEOUT:-420}" dbus-run-session -- "$@"

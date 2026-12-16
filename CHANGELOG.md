@@ -4,6 +4,23 @@ Formato livre, uma seção por versão; datas no fuso de Brasília. O pacote
 `big-wm-tabbed-dock` usa `epoch=1` desde 0.2.0 (antes, vinha no big-wm com
 versão por data).
 
+## 0.4.2 — 2026-12-16
+
+- X11 sem compositor: sumiu a faixa preta de 2 px acima das abas inativas
+  nos estilos Ladrilhos e Moderno. A forma da janela cobria a caixa inteira
+  da aba, e a aba inativa é desenhada 2 px mais baixa.
+- O dock não trava mais ao salvar a configuração com o disco ocupado: a
+  gravação continua atômica (arquivo temporário e troca), sem `fsync`
+  (`src/core/btd-file.c`).
+- A Lixeira é consultada sem bloquear o início. No primeiro acesso da
+  sessão o gvfs sobe o `gvfsd-trash`, e o dock esperava por ele.
+- `--print-state` mostra a Lixeira (`trash=N`, -1 enquanto ela não foi
+  encontrada, e `slot trash`); a lista de
+  nomes não tinha esse tipo, e a leitura passava do fim dela.
+- Os testes de sessão (`tests/session/`) rodam na própria máquina, em
+  namespaces isolados, em vez de contêineres, e incluem o `meson test` com
+  ASan e UBSan. `docs/testes.md` foi reescrito.
+
 ## 0.4.1 — 2026-12-14
 
 - Capturas do X11 e do Wayland no README refeitas com o dock da 0.4.0.

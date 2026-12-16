@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
 #include "btd-coexist.h"
+#include "btd-file.h"
 
 #include <errno.h>
 #include <glib/gstdio.h>
@@ -118,7 +119,7 @@ set_autostart_enabled(const BtdCoexistPaths *paths, const char *name, gboolean e
                                         "Hidden=true\n"
                                         MANAGED_KEY "=true\n",
                                         name);
-        ok = g_file_set_contents_full(path, content, -1, G_FILE_SET_CONTENTS_CONSISTENT, 0644, error);
+        ok = btd_file_replace(path, content, -1, 0644, error);
         g_free(content);
     }
     g_free(path);

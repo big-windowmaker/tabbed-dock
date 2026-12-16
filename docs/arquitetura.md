@@ -12,6 +12,7 @@ tabbed-dock/
     btd-model      abas e itens (ids fixos, rótulos, ordem, mover/copiar)
     btd-config     preferências + persistência (GKeyFile, gravação atômica,
                    .bak, recuperação de arquivo corrompido)
+    btd-file       troca atômica dos arquivos do dock, sem fsync
     btd-desktop    índice de .desktop (XDG + exports do Flatpak), TryExec,
                    OnlyShowIn/NotShowIn, associação janela → aplicativo
     btd-defaults   abas padrão só com aplicativos instalados
@@ -34,10 +35,11 @@ tabbed-dock/
 
 ## Por que C + GTK 3 (medido)
 
-Mesmas condições (contêiner, sessão X11 Xvfb+Window Maker e Wayland wlmaker
-headless), dock C contra um equivalente mínimo em Python + GTK 3
-(`tabbed-dock/tests/fixtures/python-baseline.py`: janela dock/layer-shell,
-área cairo, 6 ícones do tema):
+Medido quando a linguagem foi escolhida, nas mesmas condições (contêiner,
+sessão X11 Xvfb+Window Maker e Wayland wlmaker headless), dock C contra um
+equivalente mínimo em Python + GTK 3 (`tests/fixtures/python-baseline.py`:
+janela dock/layer-shell, área cairo, 6 ícones do tema). As medições da
+versão atual estão em [testes.md](testes.md#medições):
 
 | | C + GTK 3 (dock completo) | Python + GTK 3 (mínimo) |
 |---|---|---|
@@ -80,8 +82,8 @@ X11 e Wayland nativos com um código só, mais XDND/wl_data_device, temas de
   do Exec/`/proc/<pid>/exe`; programas ambíguos (sh, python, env, flatpak…)
   nunca identificam aplicativo.
 - **Persistência**: `~/.config/big-tabbed-dock/dock.conf` (GKeyFile), gravado
-  0,5 s depois da última mudança, de forma atômica (`g_file_set_contents_full`,
-  0600); o arquivo bom anterior vira `dock.conf.bak`. Arquivo ilegível é
+  0,5 s depois da última mudança, de forma atômica e sem `fsync`
+  (`btd_file_replace`, 0600); o arquivo bom anterior vira `dock.conf.bak`. Arquivo ilegível é
   guardado como `dock.conf.broken-AAAAMMDD-HHMMSS` (nunca apagado) e o `.bak`
   assume; valores inválidos voltam ao padrão um a um, itens inválidos são
   ignorados sem perder o resto.

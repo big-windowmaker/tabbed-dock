@@ -107,29 +107,39 @@ test_bar(void)
     g_assert_cmpint(x - 10, ==, 40 - (x + w));
 }
 
+/* Takes the floating reference, as the controller's callers own theirs. */
+static gboolean
+apply(BtdPrefs *p, const char *name, GVariant *v)
+{
+    g_variant_ref_sink(v);
+    gboolean ok = btd_dockapp_apply_to_prefs(p, name, v);
+    g_variant_unref(v);
+    return ok;
+}
+
 static void
 test_apply_to_prefs(void)
 {
     BtdPrefs p;
     btd_prefs_init_defaults(&p);
-    g_assert_true(btd_dockapp_apply_to_prefs(&p, "alignment", g_variant_new_string("left")));
+    g_assert_true(apply(&p, "alignment", g_variant_new_string("left")));
     g_assert_cmpint(p.align, ==, BTD_ALIGN_LEFT);
-    g_assert_true(btd_dockapp_apply_to_prefs(&p, "edge", g_variant_new_string("top")));
+    g_assert_true(apply(&p, "edge", g_variant_new_string("top")));
     g_assert_cmpint(p.edge, ==, BTD_EDGE_TOP);
-    g_assert_true(btd_dockapp_apply_to_prefs(&p, "autohide", g_variant_new_boolean(TRUE)));
+    g_assert_true(apply(&p, "autohide", g_variant_new_boolean(TRUE)));
     g_assert_true(p.autohide);
-    g_assert_true(btd_dockapp_apply_to_prefs(&p, "reserve-space", g_variant_new_boolean(FALSE)));
+    g_assert_true(apply(&p, "reserve-space", g_variant_new_boolean(FALSE)));
     g_assert_false(p.reserve_space);
-    g_assert_true(btd_dockapp_apply_to_prefs(&p, "monitor", g_variant_new_string("HDMI-A-1")));
+    g_assert_true(apply(&p, "monitor", g_variant_new_string("HDMI-A-1")));
     g_assert_cmpstr(p.monitor, ==, "HDMI-A-1");
-    g_assert_true(btd_dockapp_apply_to_prefs(&p, "style", g_variant_new_string("tiles")));
+    g_assert_true(apply(&p, "style", g_variant_new_string("tiles")));
     g_assert_cmpint(p.style, ==, BTD_STYLE_TILES);
     /* invalid values and read-only states leave the preferences alone */
-    g_assert_false(btd_dockapp_apply_to_prefs(&p, "alignment", g_variant_new_string("diagonal")));
-    g_assert_false(btd_dockapp_apply_to_prefs(&p, "edge", g_variant_new_boolean(TRUE)));
-    g_assert_false(btd_dockapp_apply_to_prefs(&p, "monitor", g_variant_new_string("")));
-    g_assert_false(btd_dockapp_apply_to_prefs(&p, "visible", g_variant_new_boolean(FALSE)));
-    g_assert_false(btd_dockapp_apply_to_prefs(&p, "nonsense", g_variant_new_string("x")));
+    g_assert_false(apply(&p, "alignment", g_variant_new_string("diagonal")));
+    g_assert_false(apply(&p, "edge", g_variant_new_boolean(TRUE)));
+    g_assert_false(apply(&p, "monitor", g_variant_new_string("")));
+    g_assert_false(apply(&p, "visible", g_variant_new_boolean(FALSE)));
+    g_assert_false(apply(&p, "nonsense", g_variant_new_string("x")));
     g_assert_cmpint(p.align, ==, BTD_ALIGN_LEFT);
     g_assert_cmpint(p.edge, ==, BTD_EDGE_TOP);
     g_assert_cmpstr(p.monitor, ==, "HDMI-A-1");
@@ -223,8 +233,8 @@ test_persistence(void)
     btd_model_reset_builtin_tabs(m);
     BtdPrefs p;
     btd_prefs_init_defaults(&p);
-    g_assert_true(btd_dockapp_apply_to_prefs(&p, "alignment", g_variant_new_string("left")));
-    g_assert_true(btd_dockapp_apply_to_prefs(&p, "edge", g_variant_new_string("top")));
+    g_assert_true(apply(&p, "alignment", g_variant_new_string("left")));
+    g_assert_true(apply(&p, "edge", g_variant_new_string("top")));
     g_assert_true(btd_config_save(path, m, &p, NULL));
     BtdModel *m2 = btd_model_new();
     BtdPrefs p2;

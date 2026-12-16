@@ -15,6 +15,7 @@
 #include "btd-coexist.h"
 #include "btd-control.h"
 #include "btd-dock.h"
+#include "btd-trash.h"
 
 #define APP_ID "io.github.big_windowmaker.TabbedDock"
 
@@ -203,6 +204,7 @@ print_dock_state(GApplicationCommandLine *cl, BtdDock *d)
     int ww = 0, wh = 0;
     gtk_window_get_size(GTK_WINDOW(d->window), &ww, &wh);
     g_string_append_printf(s, "surface=%dx%d menu_open=%d\n", ww, wh, d->menu && gtk_widget_get_visible(d->menu));
+    g_string_append_printf(s, "trash=%d\n", btd_trash_count(d->trash));
     if (d->monitor) {
         GdkRectangle g;
         gdk_monitor_get_geometry(d->monitor, &g);
@@ -236,7 +238,16 @@ print_dock_state(GApplicationCommandLine *cl, BtdDock *d)
         AppGroup *g = d->running->pdata[i];
         g_string_append_printf(s, "running %s windows=%u\n", g->key, g->windows->len);
     }
-    static const char *kinds[] = { "tab", "add-tab", "item", "running", "groove", "hide" };
+    static const char *const kinds[] = {
+        [SLOT_TAB] = "tab",
+        [SLOT_ADD_TAB] = "add-tab",
+        [SLOT_ITEM] = "item",
+        [SLOT_RUNNING] = "running",
+        [SLOT_RUNNING_GROOVE] = "groove",
+        [SLOT_HIDE] = "hide",
+        [SLOT_TRASH] = "trash",
+    };
+    G_STATIC_ASSERT(G_N_ELEMENTS(kinds) == N_SLOT_KINDS);
     for (guint i = 0; i < d->slots->len; i++) {
         Slot *sl = btd_dock_slot(d, (int)i);
         g_string_append_printf(s, "slot %s %d %d %d %d %d\n", kinds[sl->kind], sl->index, sl->rect.x, sl->rect.y,

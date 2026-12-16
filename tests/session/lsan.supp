@@ -1,0 +1,5 @@
+# Alocações únicas que as bibliotecas guardam até a saída. Só funções ou
+# bibliotecas que o dock não usa para alocar: "leak:libglib" esconderia também
+# um g_strdup esquecido no dock.
+leak:libfontconfig
+leak:gdk_set_program_class

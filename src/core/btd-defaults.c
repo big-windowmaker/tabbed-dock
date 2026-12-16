@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
 #include "btd-defaults.h"
+#include "btd-file.h"
 
 #include <gio/gio.h>
 
@@ -157,7 +158,7 @@ btd_defaults_offer_live_installer(BtdModel *model, BtdDesktopIndex *index, const
         char *dir = g_path_get_dirname(stamp_path);
         g_mkdir_with_parents(dir, 0700);
         g_free(dir);
-        g_file_set_contents(stamp_path, "", 0, NULL);
+        btd_file_replace(stamp_path, "", 0, 0600, NULL);
     }
     const BtdDesktopEntry *e = live_installer(index);
     BtdTab *tab = btd_model_find_tab(model, BTD_TAB_GENERAL, NULL);

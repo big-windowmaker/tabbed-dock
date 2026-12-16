@@ -4,6 +4,8 @@
  *
  * The FreeDesktop trash through GIO ("trash:///", gvfs), which counts the
  * trash of every mounted volume; without gvfs, the home trash directory.
+ * Which of the two is found asynchronously: on the first access in a
+ * session gvfs starts gvfsd-trash, which must not hold up the first frame.
  * Watched with a file monitor (inotify), no polling. Opening hands
  * trash:/// to the default file manager; emptying asks first and deletes
  * in a worker thread, so the dock never freezes on a large trash.
@@ -16,7 +18,7 @@
 
 struct _BtdTrash {
     BtdDock *dock;
-    GFile *trash;          /* trash:/// or ~/.local/share/Trash/files */
+    GFile *trash;          /* trash:/// or ~/.local/share/Trash/files; NULL until probe_done */
     gboolean gvfs;
     GFileMonitor *monitor;
     GCancellable *cancel;
@@ -88,6 +90,37 @@ on_changed(GFileMonitor *m, GFile *file, GFile *other, GFileMonitorEvent event, 
     refresh(data);
 }
 
+/* gvfs answers for trash:///; without it GIO gives a dummy file, and the
+ * query fails */
+static void
+probe_done(GObject *source, GAsyncResult *res, gpointer data)
+{
+    GError *err = NULL;
+    GFileInfo *info = g_file_query_info_finish(G_FILE(source), res, &err);
+    if (g_error_matches(err, G_IO_ERROR, G_IO_ERROR_CANCELLED)) {
+        g_error_free(err); /* the trash is already freed */
+        return;
+    }
+    g_clear_error(&err);
+    BtdTrash *t = data;
+    if (info && g_file_info_has_attribute(info, G_FILE_ATTRIBUTE_TRASH_ITEM_COUNT)) {
+        t->gvfs = TRUE;
+        t->trash = g_object_ref(G_FILE(source));
+        t->count = g_file_info_get_attribute_uint32(info, G_FILE_ATTRIBUTE_TRASH_ITEM_COUNT);
+    } else {
+        char *path = g_build_filename(g_get_user_data_dir(), "Trash", "files", NULL);
+        t->trash = g_file_new_for_path(path);
+        g_free(path);
+        t->count = count_directory(t->trash);
+    }
+    g_clear_object(&info);
+    t->monitor = g_file_monitor_directory(t->trash, G_FILE_MONITOR_NONE, NULL, NULL);
+    if (t->monitor)
+        g_signal_connect(t->monitor, "changed", G_CALLBACK(on_changed), t);
+    if (t->count > 0)
+        btd_dock_queue_redraw(t->dock);
+}
+
 BtdTrash *
 btd_trash_new(BtdDock *dock)
 {
@@ -95,23 +128,9 @@ btd_trash_new(BtdDock *dock)
     t->dock = dock;
     t->cancel = g_cancellable_new();
     GFile *uri = g_file_new_for_uri("trash:///");
-    /* gvfs answers for trash:///; without it GIO gives a dummy file */
-    GFileInfo *probe = g_file_query_info(uri, G_FILE_ATTRIBUTE_TRASH_ITEM_COUNT, G_FILE_QUERY_INFO_NONE, NULL, NULL);
-    if (probe && g_file_info_has_attribute(probe, G_FILE_ATTRIBUTE_TRASH_ITEM_COUNT)) {
-        t->gvfs = TRUE;
-        t->trash = uri;
-        t->count = g_file_info_get_attribute_uint32(probe, G_FILE_ATTRIBUTE_TRASH_ITEM_COUNT);
-    } else {
-        g_object_unref(uri);
-        char *path = g_build_filename(g_get_user_data_dir(), "Trash", "files", NULL);
-        t->trash = g_file_new_for_path(path);
-        g_free(path);
-        t->count = count_directory(t->trash);
-    }
-    g_clear_object(&probe);
-    t->monitor = g_file_monitor_directory(t->trash, G_FILE_MONITOR_NONE, NULL, NULL);
-    if (t->monitor)
-        g_signal_connect(t->monitor, "changed", G_CALLBACK(on_changed), t);
+    g_file_query_info_async(uri, G_FILE_ATTRIBUTE_TRASH_ITEM_COUNT, G_FILE_QUERY_INFO_NONE, G_PRIORITY_DEFAULT,
+                            t->cancel, probe_done, t);
+    g_object_unref(uri);
     return t;
 }
 
@@ -127,7 +146,7 @@ btd_trash_free(BtdTrash *t)
         g_object_unref(t->monitor);
     }
     g_object_unref(t->cancel);
-    g_object_unref(t->trash);
+    g_clear_object(&t->trash);
     g_free(t);
 }
 
@@ -137,10 +156,10 @@ btd_trash_is_full(BtdTrash *t)
     return t && t->count > 0;
 }
 
-guint
+int
 btd_trash_count(BtdTrash *t)
 {
-    return t ? t->count : 0;
+    return t && t->trash ? (int)t->count : -1;
 }
 
 void
@@ -149,7 +168,7 @@ btd_trash_open(BtdTrash *t, guint32 time)
     GError *err = NULL;
     GdkAppLaunchContext *ctx = gdk_display_get_app_launch_context(gdk_display_get_default());
     gdk_app_launch_context_set_timestamp(ctx, time);
-    char *uri = t->gvfs ? g_strdup("trash:///") : g_file_get_uri(t->trash);
+    char *uri = t->trash && !t->gvfs ? g_file_get_uri(t->trash) : g_strdup("trash:///");
     if (!g_app_info_launch_default_for_uri(uri, G_APP_LAUNCH_CONTEXT(ctx), &err)) {
         btd_dock_error(t->dock, _("Could not open the trash"), err ? err->message : NULL);
         g_clear_error(&err);
