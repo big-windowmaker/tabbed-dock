@@ -947,6 +947,7 @@ dock_region(BtdDock *dock, int grow)
         cairo_rectangle(cr, 0, dock->strip_y, w, HIDDEN_H);
         cairo_fill(cr);
     } else {
+        BtdTab *active_tab = btd_model_get_active_tab(dock->model);
         cairo_rectangle(cr, 0, dock->shelf_y, w, dock->shelf_h);
         if (grow > 0) {
             cairo_fill_preserve(cr);
@@ -958,12 +959,19 @@ dock_region(BtdDock *dock, int grow)
             Slot *s = &g_array_index(dock->slots, Slot, i);
             if (s->kind != SLOT_TAB && s->kind != SLOT_ADD_TAB && s->kind != SLOT_HIDE)
                 continue;
-            if (dock->prefs.style == BTD_STYLE_CLASSIC)
+            /* what draw_tab_slot paints: X11 without a compositor shows the
+             * rest of the shape black */
+            if (dock->prefs.style == BTD_STYLE_CLASSIC) {
                 btd_beta_tab_path(cr, s->rect.x, s->rect.y, s->rect.width, s->rect.height, tab_dir(dock),
                                   s->kind != SLOT_HIDE, s->kind != SLOT_ADD_TAB);
-            else
-                btd_tab_path(cr, s->rect.x, s->rect.y, s->rect.width, s->rect.height, tab_dir(dock),
-                             dock->palette.radius, dock->palette.style, s->kind != SLOT_HIDE, s->kind != SLOT_ADD_TAB);
+            } else {
+                gboolean active =
+                    s->kind == SLOT_TAB && btd_model_get_tab(dock->model, (guint)s->index) == active_tab;
+                double ty, th;
+                btd_tab_box(s->rect.y, s->rect.height, active, tab_dir(dock), &ty, &th);
+                btd_tab_path(cr, s->rect.x, ty, s->rect.width, th, tab_dir(dock), dock->palette.radius,
+                             dock->palette.style, s->kind != SLOT_HIDE, s->kind != SLOT_ADD_TAB);
+            }
             if (grow > 0) {
                 cairo_fill_preserve(cr);
                 cairo_stroke(cr);

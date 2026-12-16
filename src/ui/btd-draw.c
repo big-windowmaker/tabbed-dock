@@ -182,14 +182,21 @@ btd_tab_path(cairo_t *cr, double x, double y, double w, double h, BtdTabDirectio
 }
 
 void
+btd_tab_box(double y, double h, gboolean active, BtdTabDirection dir, double *box_y, double *box_h)
+{
+    double inset = active ? 0 : 2;
+    *box_y = dir == BTD_TAB_UP ? y + inset : y;
+    *box_h = h - inset;
+}
+
+void
 btd_draw_tab(cairo_t *cr, const BtdPalette *p, double x, double y, double w, double h, gboolean active,
              gboolean highlighted, BtdTabDirection dir, gboolean slant_left, gboolean slant_right,
              PangoLayout *label)
 {
     cairo_save(cr);
-    double inset = active ? 0 : 2; /* inactive tabs sit a little lower */
-    double ty = dir == BTD_TAB_UP ? y + inset : y;
-    double th = h - inset;
+    double ty, th;
+    btd_tab_box(y, h, active, dir, &ty, &th);
     btd_tab_path(cr, x, ty, w, th, dir, p->radius, p->style, slant_left, slant_right);
     if (p->style != BTD_STYLE_MODERN) {
         cairo_pattern_t *pat = cairo_pattern_create_linear(0, ty, 0, ty + th);
