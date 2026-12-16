@@ -1,7 +1,9 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
 #include "btd-config.h"
+#include "btd-file.h"
 
 #include <glib/gstdio.h>
+#include <sys/stat.h>
 
 static char *tmpdir;
 
@@ -311,6 +313,50 @@ test_validation(void)
     g_assert_false(btd_icon_name_is_valid("/a/../b.png"));
 }
 
+static guint
+count_entries(const char *dir)
+{
+    GDir *d = g_dir_open(dir, 0, NULL);
+    guint n = 0;
+    while (g_dir_read_name(d))
+        n++;
+    g_dir_close(d);
+    return n;
+}
+
+static void
+test_file_replace(void)
+{
+    char *dir = g_build_filename(tmpdir, "replace", NULL);
+    g_assert_cmpint(g_mkdir(dir, 0700), ==, 0);
+    char *path = g_build_filename(dir, "f", NULL);
+    mode_t umask_before = umask(027);
+    g_assert_true(btd_file_replace(path, "first, longer", -1, 0644, NULL));
+    g_assert_true(btd_file_replace(path, "a\0b", 3, 0644, NULL));
+    umask(umask_before);
+    char *content = NULL;
+    gsize len = 0;
+    g_assert_true(g_file_get_contents(path, &content, &len, NULL));
+    g_assert_cmpmem(content, len, "a\0b", 3);
+    g_free(content);
+    GStatBuf st;
+    g_assert_cmpint(g_stat(path, &st), ==, 0);
+    g_assert_cmpint(st.st_mode & 0777, ==, 0640);
+    g_assert_cmpuint(count_entries(dir), ==, 1); /* no temporary file left */
+
+    /* a directory that does not exist: an error, nothing created */
+    char *missing = g_build_filename(dir, "none", "f", NULL);
+    GError *err = NULL;
+    g_assert_false(btd_file_replace(missing, "x", -1, 0600, &err));
+    g_assert_error(err, G_FILE_ERROR, G_FILE_ERROR_NOENT);
+    g_clear_error(&err);
+    g_assert_cmpuint(count_entries(dir), ==, 1);
+
+    g_free(missing);
+    g_free(path);
+    g_free(dir);
+}
+
 int
 main(int argc, char **argv)
 {
@@ -324,6 +370,7 @@ main(int argc, char **argv)
     g_test_add_func("/config/startup-and-spacing", test_startup_and_spacing);
     g_test_add_func("/config/save-load-recover", test_save_load_recover);
     g_test_add_func("/config/validation", test_validation);
+    g_test_add_func("/file/replace", test_file_replace);
     int ret = g_test_run();
     char *argv_rm[] = { "rm", "-rf", tmpdir, NULL };
     g_spawn_sync(NULL, argv_rm, NULL, G_SPAWN_SEARCH_PATH, NULL, NULL, NULL, NULL, NULL, NULL);

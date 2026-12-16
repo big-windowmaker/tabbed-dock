@@ -12,6 +12,7 @@ tabbed-dock/
     btd-model      abas e itens (ids fixos, rótulos, ordem, mover/copiar)
     btd-config     preferências + persistência (GKeyFile, gravação atômica,
                    .bak, recuperação de arquivo corrompido)
+    btd-file       troca atômica dos arquivos do dock, sem fsync
     btd-desktop    índice de .desktop (XDG + exports do Flatpak), TryExec,
                    OnlyShowIn/NotShowIn, associação janela → aplicativo
     btd-defaults   abas padrão só com aplicativos instalados
@@ -80,8 +81,8 @@ X11 e Wayland nativos com um código só, mais XDND/wl_data_device, temas de
   do Exec/`/proc/<pid>/exe`; programas ambíguos (sh, python, env, flatpak…)
   nunca identificam aplicativo.
 - **Persistência**: `~/.config/big-tabbed-dock/dock.conf` (GKeyFile), gravado
-  0,5 s depois da última mudança, de forma atômica (`g_file_set_contents_full`,
-  0600); o arquivo bom anterior vira `dock.conf.bak`. Arquivo ilegível é
+  0,5 s depois da última mudança, de forma atômica e sem `fsync`
+  (`btd_file_replace`, 0600); o arquivo bom anterior vira `dock.conf.bak`. Arquivo ilegível é
   guardado como `dock.conf.broken-AAAAMMDD-HHMMSS` (nunca apagado) e o `.bak`
   assume; valores inválidos voltam ao padrão um a um, itens inválidos são
   ignorados sem perder o resto.

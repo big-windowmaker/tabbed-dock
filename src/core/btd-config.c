@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
 #include "btd-config.h"
 #include "btd-desktop.h"
+#include "btd-file.h"
 
 #include <errno.h>
 #include <glib/gstdio.h>
@@ -469,16 +470,14 @@ btd_config_save(const char *path, BtdModel *model, const BtdPrefs *prefs, GError
         btd_prefs_init_defaults(&pp);
         if (btd_config_from_data(old, (gssize)old_len, probe, &pp, NULL)) {
             char *bak = g_strconcat(path, ".bak", NULL);
-            g_file_set_contents_full(bak, old, (gssize)old_len, G_FILE_SET_CONTENTS_CONSISTENT, 0600, NULL);
+            btd_file_replace(bak, old, (gssize)old_len, 0600, NULL);
             g_free(bak);
         }
         btd_prefs_clear(&pp);
         btd_model_free(probe);
         g_free(old);
     }
-    gboolean ok = g_file_set_contents_full(path, data, (gssize)len,
-                                           G_FILE_SET_CONTENTS_CONSISTENT | G_FILE_SET_CONTENTS_DURABLE,
-                                           0600, error);
+    gboolean ok = btd_file_replace(path, data, (gssize)len, 0600, error);
     g_free(data);
     return ok;
 }

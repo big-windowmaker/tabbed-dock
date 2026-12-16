@@ -36,6 +36,7 @@
 
 #include "btd-desktop.h"
 #include "btd-draw.h"
+#include "btd-file.h"
 #include "btd-icons.h"
 #include "btd-windows.h"
 #include "btd-wmattrs.h"
@@ -304,7 +305,7 @@ publish(Appicons *s)
     const char *runtime = g_get_user_runtime_dir();
     char *path = g_build_filename(runtime, "big-wm-appicons.plist", NULL);
     GError *err = NULL;
-    if (!g_file_set_contents_full(path, out->str, out->len, G_FILE_SET_CONTENTS_CONSISTENT, 0600, &err)) {
+    if (!btd_file_replace(path, out->str, (gssize)out->len, 0600, &err)) {
         g_warning("big-wm-appicons: %s", err->message);
         g_error_free(err);
     }
