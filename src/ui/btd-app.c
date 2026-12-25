@@ -198,8 +198,10 @@ install_term_handlers(gpointer app)
 static gboolean
 on_hup(gpointer app)
 {
-    if (the_dock)
+    if (the_dock) {
         btd_dock_reload(the_dock);
+        on_dock_saved(the_dock, NULL);
+    }
     return G_SOURCE_CONTINUE;
 }
 
