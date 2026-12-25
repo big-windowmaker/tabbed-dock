@@ -22,11 +22,18 @@
 #include "xdg-output-unstable-v1-client-protocol.h"
 
 /* Output connector names ("HDMI-A-1"), which GTK 3 does not expose on
- * Wayland, from xdg-output; keyed by GDK's own wl_output proxies. */
+ * Wayland, from xdg-output. Each GdkMonitor carries its own: a monitor that
+ * comes back is another GdkMonitor, whose wl_output may have the address of
+ * the one that left. */
+#define OUTPUT_NAME_KEY "btd-output-name"
+
+typedef struct {
+    struct zxdg_output_v1 *xdg_output;
+    char *name; /* NULL until the compositor sends it */
+} OutputName;
+
 static struct zxdg_output_manager_v1 *xdg_output_manager;
-static GHashTable *output_names; /* struct wl_output* -> char* */
-static void (*names_changed)(gpointer);
-static gpointer names_changed_data;
+static void (*names_changed)(void);
 
 typedef struct {
     BtdWindowTracker base;
@@ -271,9 +278,11 @@ static void xo_description(void *d, struct zxdg_output_v1 *o, const char *desc) 
 static void
 xo_name(void *data, struct zxdg_output_v1 *o, const char *name)
 {
-    g_hash_table_insert(output_names, data, g_strdup(name));
+    OutputName *on = data;
+    g_free(on->name);
+    on->name = g_strdup(name);
     if (names_changed)
-        names_changed(names_changed_data);
+        names_changed();
 }
 
 static const struct zxdg_output_v1_listener xdg_output_listener = {
@@ -284,28 +293,37 @@ static const struct zxdg_output_v1_listener xdg_output_listener = {
     .description = xo_description,
 };
 
+static void
+output_name_free(gpointer data)
+{
+    OutputName *on = data;
+    zxdg_output_v1_destroy(on->xdg_output);
+    g_free(on->name);
+    g_free(on);
+}
+
 const char *
 btd_wayland_monitor_name(GdkMonitor *monitor)
 {
-    if (!output_names || !GDK_IS_WAYLAND_MONITOR(monitor))
+    if (!xdg_output_manager || !GDK_IS_WAYLAND_MONITOR(monitor))
         return NULL;
-    struct wl_output *out = gdk_wayland_monitor_get_wl_output(monitor);
-    if (!out)
-        return NULL;
-    const char *name = g_hash_table_lookup(output_names, out);
-    if (!name && xdg_output_manager && !g_hash_table_contains(output_names, out)) {
-        g_hash_table_insert(output_names, out, NULL); /* requested; name arrives later */
-        struct zxdg_output_v1 *xo = zxdg_output_manager_v1_get_xdg_output(xdg_output_manager, out);
-        zxdg_output_v1_add_listener(xo, &xdg_output_listener, out);
+    OutputName *on = g_object_get_data(G_OBJECT(monitor), OUTPUT_NAME_KEY);
+    if (!on) {
+        struct wl_output *out = gdk_wayland_monitor_get_wl_output(monitor);
+        if (!out)
+            return NULL;
+        on = g_new0(OutputName, 1);
+        on->xdg_output = zxdg_output_manager_v1_get_xdg_output(xdg_output_manager, out);
+        zxdg_output_v1_add_listener(on->xdg_output, &xdg_output_listener, on);
+        g_object_set_data_full(G_OBJECT(monitor), OUTPUT_NAME_KEY, on, output_name_free);
     }
-    return name;
+    return on->name;
 }
 
 void
-btd_wayland_set_names_changed(void (*func)(gpointer), gpointer data)
+btd_wayland_set_names_changed(void (*func)(void))
 {
     names_changed = func;
-    names_changed_data = data;
 }
 
 /* ---- registry ------------------------------------------------------------ */
@@ -439,8 +457,6 @@ btd_wayland_tracker_new(GdkDisplay *display)
     t->base.destroy = wl_destroy;
     t->gdk_display = display;
     t->display = gdk_wayland_display_get_wl_display(display);
-    if (!output_names)
-        output_names = g_hash_table_new_full(g_direct_hash, g_direct_equal, NULL, g_free);
     t->registry = wl_display_get_registry(t->display);
     wl_registry_add_listener(t->registry, &registry_listener, t);
     /* Only the registry is round-tripped here, before the dock shows; the

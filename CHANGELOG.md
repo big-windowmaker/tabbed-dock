@@ -4,6 +4,22 @@ Formato livre, uma seção por versão; datas no fuso de Brasília. O pacote
 `big-wm-tabbed-dock` usa `epoch=1` desde 0.2.0 (antes, vinha no big-wm com
 versão por data).
 
+## 0.4.3 — 2026-12-25
+
+- Wayland: "Todos os monitores" volta a mostrar um dock em cada monitor
+  depois que todos eles se desligam (tela apagada por inatividade). O dock
+  do primeiro monitor perdia a janela enquanto não havia saída nenhuma e não
+  a refazia, nem escolhendo a opção de novo. Com um monitor só, o dock
+  sumia do mesmo jeito.
+- Os appicons (`big-wm-appicons`) voltam pelo mesmo caminho.
+- O dock não cai mais quando um monitor é religado depois que o dock dele
+  foi desfeito: o aviso do nome da saída chegava a um dock já liberado.
+- O nome de cada saída acompanha o monitor certo quando ele sai e volta;
+  antes, `Monitor=DP-2` podia escolher outra saída.
+- Monitores que saem e voltam juntos são tratados de uma vez só, e só o dock
+  cujo monitor mudou é refeito.
+- Suíte de sessão nova, `wl-power`, também com ASan e UBSan.
+
 ## 0.4.2 — 2026-12-16
 
 - X11 sem compositor: sumiu a faixa preta de 2 px acima das abas inativas

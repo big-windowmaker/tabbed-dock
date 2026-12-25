@@ -71,6 +71,7 @@ typedef struct {
     gboolean compositor_pointer; /* wlmaker handles the pointer: no tooltip */
     int hover;
     int pressed;
+    guint monitor_id; /* resize_idle queued */
 } Appicons;
 
 static void
@@ -319,10 +320,30 @@ resize(Appicons *s)
     int n = MAX(1, (int)s->apps->len);
     gtk_widget_set_size_request(s->area, n * TILE, TILE);
     gtk_window_resize(GTK_WINDOW(s->window), n * TILE, TILE);
-    if (s->apps->len == 0)
+    /* gtk-layer-shell unmaps a window the compositor did not configure in one
+     * second, as when every monitor is off: GTK still calls it visible. */
+    if (s->apps->len == 0 || !gtk_widget_get_mapped(s->window))
         gtk_widget_hide(s->window);
-    else
+    /* GTK exits when it maps a window with no monitor */
+    if (s->apps->len > 0 && gdk_display_get_n_monitors(gtk_widget_get_display(s->window)) > 0)
         gtk_widget_show_all(s->window);
+}
+
+static gboolean
+resize_idle(gpointer data)
+{
+    Appicons *s = data;
+    s->monitor_id = 0;
+    resize(s);
+    return G_SOURCE_REMOVE;
+}
+
+static void
+on_monitor_added(GdkDisplay *display, GdkMonitor *monitor, gpointer data)
+{
+    Appicons *s = data;
+    if (!s->monitor_id)
+        s->monitor_id = g_idle_add(resize_idle, s);
 }
 
 static void
@@ -726,6 +747,7 @@ main(int argc, char **argv)
     gtk_container_add(GTK_CONTAINER(s.window), s.area);
     g_signal_connect(s.window, "destroy", G_CALLBACK(gtk_main_quit), NULL);
 
+    g_signal_connect(display, "monitor-added", G_CALLBACK(on_monitor_added), &s);
     s.state_monitor = watch("wlmaker", "State.plist", G_CALLBACK(on_state_changed), &s);
     s.theme_monitor = watch("big-wm", "theme", G_CALLBACK(on_theme_changed), &s);
     {

@@ -60,6 +60,7 @@ ferramenta interrompe a suíte no início, com o nome dela.
 | `wl-func` | wlmaker headless (pixman) | cliente layer-shell nativo; rastreamento por foreign-toplevel; ancorado e de ponta a ponta; recolher e mostrar; abas; lançar a calculadora (GTK 4) com indicador por app_id; minimizar, restaurar e ativar sem segunda instância; app Qt nativo rastreado; a superfície encolhe quando a seção some; o menu fecha quando o ponteiro sai; arrastar entre abas e reordenar; zona exclusiva ao maximizar; persistência; reposicionar em 1280×720 |
 | `wl-variants` | wlmaker headless | auto-ocultar; borda superior e estilo moderno; preferências fora da seção "em execução"; override do autostart do `wlmdock`; atalhos `Logo+Alt+…` no `Config.plist` padrão |
 | `wl-multi` | wlmaker headless, duas saídas | saída principal, `Monitor=HEADLESS-2` (nome por xdg-output), saída desligada e religada, o dock sobrevive |
+| `wl-power` | wlmaker headless, três saídas | com todos os monitores: as três se desligam e voltam (três vezes) e cada uma fica com o seu dock, o mesmo processo e o nome certo; uma por vez; monitor escolhido; dock aberto sem monitor nenhum; os appicons voltam. Roda também com ASan e UBSan (`wl-asan`) |
 | `wl-wlr` | wlmaker headless | backend `wlr-foreign-toplevel-management`: estado ativo, minimizar, restaurar, alternar entre duas janelas |
 | `x11-shots`, `wl-shots` | com o papel de parede | as capturas de [README.md](README.md) |
 

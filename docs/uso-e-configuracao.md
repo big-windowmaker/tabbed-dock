@@ -180,7 +180,8 @@ Em Preferências > Monitor (ou `Monitor=` no arquivo):
 
 Monitores com a mesma geometria (saídas espelhadas pelo hardware) ou um
 monitor virtual que contém os outros recebem um só dock. Monitor ligado ou
-desligado: os docks são refeitos. Os atalhos globais (Super+Alt+1…9) ficam com
+desligado: cada monitor que resta ou volta fica com o seu dock, mesmo depois
+de todos terem se apagado. Os atalhos globais (Super+Alt+1…9) ficam com
 o dock do primeiro monitor. "Largura total" (`Alignment=fill`) vale em
 cada monitor.
 

@@ -122,7 +122,7 @@ void btd_x11_set_wm_dock_func(BtdWmDockFunc func, gpointer data);
 BtdWindowTracker *btd_wayland_tracker_new(GdkDisplay *display);
 /* Connector name of a monitor (xdg-output); NULL until known. */
 const char *btd_wayland_monitor_name(GdkMonitor *monitor);
-void btd_wayland_set_names_changed(void (*func)(gpointer), gpointer data);
+void btd_wayland_set_names_changed(void (*func)(void));
 #endif
 /* Stable monitor name: RandR output on X11, xdg-output name on Wayland. */
 const char *btd_monitor_name(GdkMonitor *monitor);
