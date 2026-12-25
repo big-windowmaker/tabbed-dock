@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="https://github.com/big-windowmaker/tabbed-dock/actions/workflows/ci.yml"><img src="https://github.com/big-windowmaker/tabbed-dock/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <img src="https://img.shields.io/badge/vers%C3%A3o-0.4.3-informational" alt="Versão 0.4.3">
+  <img src="https://img.shields.io/badge/vers%C3%A3o-0.4.4-informational" alt="Versão 0.4.4">
   <img src="https://img.shields.io/badge/licen%C3%A7a-GPL--2.0--or--later-blue" alt="Licença GPL-2.0-or-later">
   <img src="https://img.shields.io/badge/sess%C3%B5es-X11%20%7C%20Wayland-555" alt="X11 e Wayland">
 </p>
@@ -101,7 +101,7 @@ O dock é o mesmo nas duas sessões, mas o que o compositor oferece muda o compo
 | Aplicativos abertos | `_NET_CLIENT_LIST`, WM_CLASS, `_GTK_APPLICATION_ID` | `ext-foreign-toplevel-list`; ativo/minimizado e ações com `wlr-foreign-toplevel` |
 | Ativar, minimizar, fechar, alternar | sim | sim com o wlmaker empacotado (patches 0042 a 0044); sem eles, menu com as janelas e "Nova janela" |
 | Ícone de aplicativo sem `.desktop` | do tema ou o da própria janela (`_NET_WM_ICON`) | do tema (o protocolo não traz os pixels) |
-| Vários monitores | nome RandR, índice ou todos; cada dock pode mostrar só as janelas do seu monitor | nome do conector por xdg-output; a posição das janelas não é conhecida, então cada dock mostra todas |
+| Vários monitores | nome RandR, índice ou todos; cada dock pode mostrar só as janelas do seu monitor | nome do conector por xdg-output; cada dock pode mostrar só as janelas do seu monitor (wlmaker 0.8.r96-32 ou mais novo) |
 | Arrastar arquivos do gerenciador | sim (XDND) | não: o wlmaker não tem arrastar e soltar entre clientes; use **Adicionar arquivos…** ou **Adicionar pastas…** no menu |
 | Atalhos de teclado | `Super+Alt+1…9`, `Super+Alt+PgUp/PgDn` capturados pelo dock | os mesmos, ligados a `big-wm-tabbed-dock --tab …` no `Config.plist` do wlmaker |
 | Menus de contexto | normais | o dock fecha o menu 1,5 s depois de o ponteiro sair (o wlmaker não fecha popups de camada ao clicar fora) |
@@ -189,7 +189,7 @@ próprios e são pulados sem `Xvfb`, `dbus-daemon` ou `python3` (a forma da jane
 wlmaker) ficam em [`tests/session/`](tests/session/) e estão descritos em [docs/testes.md](docs/testes.md).
 
 **Pacote do Arch/Manjaro** ([`pkgbuild/PKGBUILD`](pkgbuild/PKGBUILD)). Sem `TABBED_DOCK_SOURCE`, ele
-compila a tag da versão (`v0.4.3`). Para empacotar o que está no seu clone, aponte para o commit:
+compila a tag da versão (`v0.4.4`). Para empacotar o que está no seu clone, aponte para o commit:
 
 ```sh
 cd pkgbuild
@@ -200,7 +200,7 @@ O makepkg clona o repositório local, então o pacote leva só o que já foi **c
 commit atual mesmo com um espelho antigo em cache, e o `-f` refaz o pacote, que mantém a mesma versão. Se
 antes você compilou com a fonte padrão, apague o espelho `pkgbuild/tabbed-dock/` (e `pkgbuild/src/`);
 senão o makepkg para com "não é um clone de".
-O pacote usa `epoch=1` (`1:0.4.3`), porque antes o dock vinha dentro do big-wm com versão por data. O CI
+O pacote usa `epoch=1` (`1:0.4.4`), porque antes o dock vinha dentro do big-wm com versão por data. O CI
 compila, testa, empacota e roda o `namcap` a cada push.
 
 ## 🚀 Usar

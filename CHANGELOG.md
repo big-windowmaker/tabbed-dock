@@ -4,6 +4,16 @@ Formato livre, uma seção por versão; datas no fuso de Brasília. O pacote
 `big-wm-tabbed-dock` usa `epoch=1` desde 0.2.0 (antes, vinha no big-wm com
 versão por data).
 
+## 0.4.4 — 2026-12-25
+
+- Wayland: "Todos os monitores, cada um com as suas janelas" funciona. Cada
+  dock mostra só as janelas do seu monitor, e a janela movida, redimensionada
+  ou que perdeu o monitor troca de dock na hora. Pede o wlmaker 0.8.r96-32,
+  que diz em que saída cada janela está; com um anterior, cada dock continua
+  mostrando todas.
+- `kill -HUP` aplica também a troca de monitor, como `--reload`.
+- Suíte de sessão nova, `wl-windows`, também com ASan e UBSan.
+
 ## 0.4.3 — 2026-12-25
 
 - Wayland: "Todos os monitores" volta a mostrar um dock em cada monitor
