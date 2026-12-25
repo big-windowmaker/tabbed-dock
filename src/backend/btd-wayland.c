@@ -149,9 +149,9 @@ static void
 ext_list_toplevel(void *data, struct ext_foreign_toplevel_list_v1 *list, struct ext_foreign_toplevel_handle_v1 *h)
 {
     WlTracker *t = data;
-    /* Sent before the compositor saw stop(): the wlr manager has the same
-     * window (with its state). Counted once, from there. */
-    if (t->wlr_manager) {
+    /* Sent before the compositor saw stop(): the tracker is gone, or the wlr
+     * manager has the same window (with its state), counted once from there. */
+    if (!t || t->wlr_manager) {
         ext_foreign_toplevel_handle_v1_destroy(h);
         return;
     }
@@ -166,8 +166,9 @@ static void
 ext_list_finished(void *data, struct ext_foreign_toplevel_list_v1 *list)
 {
     WlTracker *t = data;
-    ext_foreign_toplevel_list_v1_destroy(t->ext_list);
-    t->ext_list = NULL;
+    ext_foreign_toplevel_list_v1_destroy(list);
+    if (t)
+        t->ext_list = NULL;
 }
 
 static const struct ext_foreign_toplevel_list_v1_listener ext_list_listener = {
@@ -248,6 +249,10 @@ static void
 wlr_manager_toplevel(void *data, struct zwlr_foreign_toplevel_manager_v1 *m, struct zwlr_foreign_toplevel_handle_v1 *h)
 {
     WlTracker *t = data;
+    if (!t) { /* sent before the compositor saw stop() */
+        zwlr_foreign_toplevel_handle_v1_destroy(h);
+        return;
+    }
     Toplevel *tl = g_new0(Toplevel, 1);
     tl->tracker = t;
     tl->id = ++t->next_id;
@@ -259,8 +264,9 @@ static void
 wlr_manager_finished(void *data, struct zwlr_foreign_toplevel_manager_v1 *m)
 {
     WlTracker *t = data;
-    zwlr_foreign_toplevel_manager_v1_destroy(t->wlr_manager);
-    t->wlr_manager = NULL;
+    zwlr_foreign_toplevel_manager_v1_destroy(m);
+    if (t)
+        t->wlr_manager = NULL;
 }
 
 static const struct zwlr_foreign_toplevel_manager_v1_listener wlr_manager_listener = {
@@ -438,10 +444,17 @@ wl_destroy(BtdWindowTracker *bt)
     for (GList *l = handles; l; l = l->next)
         toplevel_free(l->data);
     g_list_free(handles);
-    if (t->ext_list)
-        ext_foreign_toplevel_list_v1_destroy(t->ext_list);
-    if (t->wlr_manager)
-        zwlr_foreign_toplevel_manager_v1_destroy(t->wlr_manager);
+    /* Destroyed when the compositor answers with "finished": a new window
+     * announced to a proxy that is gone leaves a hole in the object ids, and
+     * the next one ends the connection, and the dock with it. */
+    if (t->ext_list) {
+        ext_foreign_toplevel_list_v1_set_user_data(t->ext_list, NULL);
+        ext_foreign_toplevel_list_v1_stop(t->ext_list);
+    }
+    if (t->wlr_manager) {
+        zwlr_foreign_toplevel_manager_v1_set_user_data(t->wlr_manager, NULL);
+        zwlr_foreign_toplevel_manager_v1_stop(t->wlr_manager);
+    }
     if (t->registry)
         wl_registry_destroy(t->registry);
 }

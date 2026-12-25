@@ -53,6 +53,9 @@ for round in 1 2 3; do
 	all_on
 	check "power: os três voltam com dock ($round)" "${outs[*]}" wait_for 8 docks_on "${outs[@]}"
 done
+for _ in 1 2 3; do kwrite >/dev/null 2>&1 & sleep 1.5; done
+check "power: abre janelas depois que docks foram desfeitos" "PID $pid" kill -0 "$pid"
+pkill -x kwrite
 check "power: o nome de cada monitor confere com a posição" "print-state" wait_for 5 names_match
 check "power: os appicons voltam" "PID $appicons" wait_for 8 appicons_shown
 check "power: o mesmo dock do começo" "PID $pid" test "$(dock_pid)" = "$pid"

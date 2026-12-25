@@ -14,6 +14,10 @@ versão por data).
 - Os appicons (`big-wm-appicons`) voltam pelo mesmo caminho.
 - O dock não cai mais quando um monitor é religado depois que o dock dele
   foi desfeito: o aviso do nome da saída chegava a um dock já liberado.
+- O dock não fecha mais ao abrir uma janela depois que um monitor foi
+  desligado, ou depois de trocar "Todos os monitores" por um só ("Error
+  reading events from display"). O rastreador de janelas do dock desfeito
+  era descartado sem avisar o compositor.
 - O nome de cada saída acompanha o monitor certo quando ele sai e volta;
   antes, `Monitor=DP-2` podia escolher outra saída.
 - Monitores que saem e voltam juntos são tratados de uma vez só, e só o dock
