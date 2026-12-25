@@ -109,6 +109,21 @@ btd_window_tracker_list(BtdWindowTracker *t)
     return g_list_sort(g_hash_table_get_values(t->windows), by_serial);
 }
 
+gboolean
+btd_window_on_monitor(BtdWindow *w, GdkMonitor *monitor)
+{
+#ifdef BTD_HAVE_WAYLAND
+    if (GDK_IS_WAYLAND_MONITOR(monitor))
+        return btd_wayland_window_on_monitor(w, monitor);
+#endif
+    if (!w->has_geometry)
+        return TRUE;
+    GdkRectangle geo;
+    gdk_monitor_get_geometry(monitor, &geo);
+    int cx = w->x + w->width / 2, cy = w->y + w->height / 2;
+    return cx >= geo.x && cy >= geo.y && cx < geo.x + geo.width && cy < geo.y + geo.height;
+}
+
 const char *
 btd_monitor_name(GdkMonitor *monitor)
 {

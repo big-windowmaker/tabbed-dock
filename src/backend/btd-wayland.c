@@ -33,6 +33,9 @@ typedef struct {
 } OutputName;
 
 static struct zxdg_output_manager_v1 *xdg_output_manager;
+/* The compositor tells the output of the windows: one still without any is
+ * not on the screen yet. */
+static gboolean outputs_told;
 static void (*names_changed)(void);
 
 typedef struct {
@@ -44,6 +47,7 @@ typedef struct {
     struct zwlr_foreign_toplevel_manager_v1 *wlr_manager;
     guint32 ext_name;
     guint64 next_id;
+    gulong monitor_removed_id;
 } WlTracker;
 
 typedef struct {
@@ -53,7 +57,20 @@ typedef struct {
     struct zwlr_foreign_toplevel_handle_v1 *wlr;
     char *pending_title, *pending_app_id;
     gboolean pending_active, pending_minimized, has_state;
+    GPtrArray *outputs; /* struct wl_output, only compared */
+    gboolean outputs_left; /* those are where the window was last */
+    gboolean outputs_changed;
 } Toplevel;
+
+static Toplevel *
+toplevel_new(WlTracker *t)
+{
+    Toplevel *tl = g_new0(Toplevel, 1);
+    tl->tracker = t;
+    tl->id = ++t->next_id;
+    tl->outputs = g_ptr_array_new();
+    return tl;
+}
 
 static BtdWindow *
 toplevel_window(Toplevel *tl)
@@ -81,6 +98,8 @@ toplevel_commit(Toplevel *tl)
         w->active = tl->pending_active;
         w->minimized = tl->pending_minimized;
     }
+    changed |= tl->outputs_changed;
+    tl->outputs_changed = FALSE;
     if (changed)
         btd_window_tracker_queue_changed(&tl->tracker->base);
 }
@@ -94,6 +113,7 @@ toplevel_free(Toplevel *tl)
         ext_foreign_toplevel_handle_v1_destroy(tl->ext);
     if (tl->wlr)
         zwlr_foreign_toplevel_handle_v1_destroy(tl->wlr);
+    g_ptr_array_unref(tl->outputs);
     g_free(tl->pending_title);
     g_free(tl->pending_app_id);
     g_free(tl);
@@ -155,9 +175,7 @@ ext_list_toplevel(void *data, struct ext_foreign_toplevel_list_v1 *list, struct 
         ext_foreign_toplevel_handle_v1_destroy(h);
         return;
     }
-    Toplevel *tl = g_new0(Toplevel, 1);
-    tl->tracker = t;
-    tl->id = ++t->next_id;
+    Toplevel *tl = toplevel_new(t);
     tl->ext = h;
     ext_foreign_toplevel_handle_v1_add_listener(h, &ext_handle_listener, tl);
 }
@@ -193,11 +211,29 @@ wlr_app_id(void *data, struct zwlr_foreign_toplevel_handle_v1 *h, const char *ap
 static void
 wlr_output_enter(void *data, struct zwlr_foreign_toplevel_handle_v1 *h, struct wl_output *o)
 {
+    Toplevel *tl = data;
+    outputs_told = TRUE;
+    if (!o) /* a monitor GDK has already dropped */
+        return;
+    if (tl->outputs_left)
+        g_ptr_array_set_size(tl->outputs, 0);
+    tl->outputs_left = FALSE;
+    if (!g_ptr_array_find(tl->outputs, o, NULL))
+        g_ptr_array_add(tl->outputs, o);
+    tl->outputs_changed = TRUE;
 }
 
 static void
 wlr_output_leave(void *data, struct zwlr_foreign_toplevel_handle_v1 *h, struct wl_output *o)
 {
+    Toplevel *tl = data;
+    /* On none for now (another workspace, or on its way to another monitor):
+     * it stays with the dock it was in. */
+    if (tl->outputs->len == 1 && tl->outputs->pdata[0] == o)
+        tl->outputs_left = TRUE;
+    else
+        g_ptr_array_remove(tl->outputs, o);
+    tl->outputs_changed = TRUE;
 }
 
 static void
@@ -253,9 +289,7 @@ wlr_manager_toplevel(void *data, struct zwlr_foreign_toplevel_manager_v1 *m, str
         zwlr_foreign_toplevel_handle_v1_destroy(h);
         return;
     }
-    Toplevel *tl = g_new0(Toplevel, 1);
-    tl->tracker = t;
-    tl->id = ++t->next_id;
+    Toplevel *tl = toplevel_new(t);
     tl->wlr = h;
     zwlr_foreign_toplevel_handle_v1_add_listener(h, &wlr_handle_listener, tl);
 }
@@ -324,6 +358,40 @@ btd_wayland_monitor_name(GdkMonitor *monitor)
         g_object_set_data_full(G_OBJECT(monitor), OUTPUT_NAME_KEY, on, output_name_free);
     }
     return on->name;
+}
+
+gboolean
+btd_wayland_window_on_monitor(BtdWindow *w, GdkMonitor *monitor)
+{
+    Toplevel *tl = w->handle;
+    if (!tl->wlr || !outputs_told)
+        return TRUE;
+    GdkDisplay *display = gdk_monitor_get_display(monitor);
+    GdkRectangle here;
+    gdk_monitor_get_geometry(monitor, &here);
+    for (int i = 0; i < gdk_display_get_n_monitors(display); i++) {
+        GdkMonitor *m = gdk_display_get_monitor(display, i);
+        GdkRectangle geo;
+        gdk_monitor_get_geometry(m, &geo);
+        /* by place: a mirrored monitor has no dock of its own */
+        if (g_ptr_array_find(tl->outputs, gdk_wayland_monitor_get_wl_output(m), NULL) &&
+            gdk_rectangle_intersect(&geo, &here, NULL))
+            return TRUE;
+    }
+    return FALSE;
+}
+
+/* The next wl_output may get the address of the one that goes. */
+static void
+on_monitor_removed(GdkDisplay *display, GdkMonitor *monitor, gpointer data)
+{
+    WlTracker *t = data;
+    struct wl_output *o = gdk_wayland_monitor_get_wl_output(monitor);
+    GHashTableIter it;
+    BtdWindow *w;
+    g_hash_table_iter_init(&it, t->base.windows);
+    while (g_hash_table_iter_next(&it, NULL, (gpointer *)&w))
+        g_ptr_array_remove(((Toplevel *)w->handle)->outputs, o);
 }
 
 void
@@ -435,6 +503,7 @@ static void
 wl_destroy(BtdWindowTracker *bt)
 {
     WlTracker *t = (WlTracker *)bt;
+    g_signal_handler_disconnect(t->gdk_display, t->monitor_removed_id);
     GList *handles = NULL;
     GHashTableIter it;
     BtdWindow *w;
@@ -469,6 +538,7 @@ btd_wayland_tracker_new(GdkDisplay *display)
     t->base.close = wl_close;
     t->base.destroy = wl_destroy;
     t->gdk_display = display;
+    t->monitor_removed_id = g_signal_connect(display, "monitor-removed", G_CALLBACK(on_monitor_removed), t);
     t->display = gdk_wayland_display_get_wl_display(display);
     t->registry = wl_display_get_registry(t->display);
     wl_registry_add_listener(t->registry, &registry_listener, t);

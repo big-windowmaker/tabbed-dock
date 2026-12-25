@@ -275,15 +275,8 @@ update_groups(BtdDock *dock)
         /* our own dialogs (Wayland has no pid to filter them by) */
         if (w->app_id && (g_strcmp0(w->app_id, own_id) == 0 || g_strcmp0(w->app_id, g_get_prgname()) == 0))
             continue;
-        /* independent docks: only the windows whose centre is on this
-         * monitor (unknown position, as on Wayland: shown everywhere) */
-        if (dock->local_only && dock->monitor && w->has_geometry) {
-            GdkRectangle geo;
-            gdk_monitor_get_geometry(dock->monitor, &geo);
-            int cx = w->x + w->width / 2, cy = w->y + w->height / 2;
-            if (cx < geo.x || cy < geo.y || cx >= geo.x + geo.width || cy >= geo.y + geo.height)
-                continue;
-        }
+        if (dock->local_only && dock->monitor && !btd_window_on_monitor(w, dock->monitor))
+            continue;
         if (!w->resolved) {
             BtdWindowKeys k = { .app_id = w->app_id, .wm_class = w->wm_class, .wm_instance = w->wm_instance,
                                 .launched_desktop_file = w->launched_desktop_file, .exe = w->exe };

@@ -61,6 +61,7 @@ ferramenta interrompe a suíte no início, com o nome dela.
 | `wl-variants` | wlmaker headless | auto-ocultar; borda superior e estilo moderno; preferências fora da seção "em execução"; override do autostart do `wlmdock`; atalhos `Logo+Alt+…` no `Config.plist` padrão |
 | `wl-multi` | wlmaker headless, duas saídas | saída principal, `Monitor=HEADLESS-2` (nome por xdg-output), saída desligada e religada, o dock sobrevive |
 | `wl-power` | wlmaker headless, três saídas | com todos os monitores: as três se desligam e voltam (três vezes) e cada uma fica com o seu dock, o mesmo processo e o nome certo; janelas abertas depois disso não derrubam o dock; uma por vez; monitor escolhido; dock aberto sem monitor nenhum; os appicons voltam. Roda também com ASan e UBSan (`wl-asan`) |
+| `wl-windows` | wlmaker headless com XWayland, três saídas | com `Monitor=all-independent`, cada janela (Wayland e X11) aparece só no dock do monitor dela: ao abrir, mandada para outro monitor, arrastada, com o monitor desligado e religado, depois de reabrir o dock e ao trocar para o espelhado e voltar. Pede o wlmaker 0.8.r96-32. Roda também com ASan e UBSan (`wl-windows-asan`) |
 | `wl-wlr` | wlmaker headless | backend `wlr-foreign-toplevel-management`: estado ativo, minimizar, restaurar, alternar entre duas janelas |
 | `x11-shots`, `wl-shots` | com o papel de parede | as capturas de [README.md](README.md) |
 
