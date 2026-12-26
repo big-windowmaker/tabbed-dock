@@ -31,11 +31,13 @@ suite() {
 suite x11-func x11-env.sh x11-func.sh
 suite x11-variants x11-env.sh x11-variants.sh
 suite x11-multi x11-env.sh x11-multi.sh OUTPUTS=2
+suite x11-area x11-env.sh x11-area.sh
 suite wl-func wl-env.sh wl-func.sh
 suite wl-variants wl-env.sh wl-variants.sh
 suite wl-multi wl-env.sh wl-multi.sh OUTPUTS=2
 suite wl-power wl-env.sh wl-power.sh OUTPUTS=3
 suite wl-windows wl-env.sh wl-windows.sh OUTPUTS=3 XWAYLAND=1
+suite wl-area wl-env.sh wl-area.sh XWAYLAND=1
 suite wl-wlr wl-env.sh wl-wlr.sh
 suite x11-en x11-env.sh x11-smoke.sh LANG=en_US.UTF-8
 suite wl-shots wl-env.sh wl-shots.sh WALLPAPER=1

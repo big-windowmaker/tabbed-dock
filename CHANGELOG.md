@@ -13,6 +13,10 @@ versão por data).
   mostrando todas.
 - `kill -HUP` aplica também a troca de monitor, como `--reload`.
 - Suíte de sessão nova, `wl-windows`, também com ASan e UBSan.
+- As janelas não ficam mais atrás do dock com o wlmaker 0.8.r96-33 e o
+  windowmaker 0.96.0.r130-30, que encaixam as já abertas quando ele aparece
+  ou se desdobra, e as que crescem sozinhas. Suítes novas, `wl-area` e
+  `x11-area`.
 
 ## 0.4.3 — 2026-12-25
 

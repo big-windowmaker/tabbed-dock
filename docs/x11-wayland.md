@@ -7,7 +7,7 @@ fora do dock (proposta pronta) · ❓ pendente de hardware/sessão real.
 |---|---|---|
 | Cliente nativo | ✅ janela `_NET_WM_WINDOW_TYPE_DOCK`, sem foco, em todas as áreas de trabalho | ✅ superfície `zwlr_layer_shell_v1` (camada TOP), sem nenhuma API X11 |
 | Posição e alinhamento | ✅ | ✅ (o wlmaker centraliza na **área útil**, descontando o Clip: o dock fica alguns pixels à direita do centro da tela — comportamento do compositor) |
-| Reserva de espaço | ✅ `_NET_WM_STRUT` + `_PARTIAL` (o Window Maker reserva a borda inteira; ícones e janelas maximizadas respeitam) | ✅ com o wlmaker empacotado (pkgrel 7, que inclui a proposta 0044); o head do fork `f11a08a` sem o 0044 não aplica a zona ao maximizar (regressão do wlmaker) |
+| Reserva de espaço | ✅ `_NET_WM_STRUT` + `_PARTIAL` (o Window Maker reserva a borda inteira; ícones e janelas maximizadas respeitam; as livres, a partir do windowmaker 0.96.0.r130-30) | ✅ com o wlmaker empacotado (pkgrel 7, que inclui a proposta 0044; as janelas livres e as que crescem sozinhas, a partir do 0.8.r96-33); o head do fork `f11a08a` sem o 0044 não aplica a zona ao maximizar (regressão do wlmaker) |
 | Auto-ocultar | ✅ a janela fica no lugar e vira uma faixa de 4 px pela forma (o Window Maker ignora mover janelas dock) | ✅ a superfície encolhe para 4 px |
 | Vários monitores | ✅ principal, nome RandR, índice, ou todos (espelhado ou cada um com as suas janelas); testado com três monitores RandR 1.5 no Xvfb | ✅ nome do conector por xdg-output (o GTK 3 diz "Unknown"), índice, ou a saída na origem; saída removida → volta para outra; todos, espelhado ou cada um com as suas janelas (wlmaker 0.8.r96-32, proposta 0240) |
 | Mudança de resolução | ✅ (xrandr 1600×900 → 1280×720) | ✅ (wlr-randr) |
