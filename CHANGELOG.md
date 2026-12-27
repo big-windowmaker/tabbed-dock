@@ -17,6 +17,8 @@ versão por data).
   windowmaker 0.96.0.r130-30, que encaixam as já abertas quando ele aparece
   ou se desdobra, e as que crescem sozinhas. Suítes novas, `wl-area` e
   `x11-area`.
+- Sem um gerenciador de arquivos escolhido no sistema, a aba Geral de um dock
+  novo começa com o Big WM FileViewer.
 
 ## 0.4.3 — 2026-12-25
 
