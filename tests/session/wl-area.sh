@@ -42,7 +42,7 @@ open wayland w-alta 700 1000 50
 open x11 x-alta 700 1000 50
 open wayland w-baixo 500 700 50
 open x11 x-baixo 500 700 50
-wait_for 15 opened 4; sleep 1
+check "area: as janelas abriram (4)" "" wait_for 15 opened 4; sleep 1
 start_dock
 wait_for 8 work_below "$full"
 area=$(work_height)
@@ -50,7 +50,7 @@ check "area: o dock reserva a altura dele" "$full -> $area" test "$area" -lt "$f
 check "area: janelas abertas antes do dock" "$(behind)" wait_for 5 clear_of_dock
 open wayland w-depois 700 1000 50
 open x11 x-depois 700 1000 50
-wait_for 15 opened 6; sleep 1
+check "area: as janelas abriram (6)" "" wait_for 15 opened 6; sleep 1
 check "area: janelas abertas depois do dock" "$(behind)" wait_for 5 clear_of_dock
 fold
 check "area: recolhido, a área volta" "$full" wait_for 5 work_is "$full"
@@ -61,14 +61,14 @@ close_all
 
 open wayland w-cresce 500 400 50 1000 1
 open x11 x-cresce 500 400 50 1000 1
-wait_for 15 opened 2; sleep 2
+check "area: as janelas abriram (2)" "" wait_for 15 opened 2; sleep 2
 check "area: a que cresce sozinha para no dock" "$(own_size w-cresce) $(own_size x-cresce) $(behind)" wait_for 5 clear_of_dock
 close_all
 
 # sem fim, seriam dezenas de pedidos por segundo
 open wayland w-insiste 500 400 50 1000 1
 open x11 x-insiste 500 400 50 1000 1
-wait_for 15 opened 2; sleep 3
+check "area: as janelas abriram (2)" "" wait_for 15 opened 2; sleep 3
 before="$(cat "$WORK/asked-w-insiste") $(cat "$WORK/asked-x-insiste")"
 sleep 2
 after="$(cat "$WORK/asked-w-insiste") $(cat "$WORK/asked-x-insiste")"
@@ -76,7 +76,7 @@ check "area: a que insiste no tamanho não vira um vaivém sem fim" "$before; $a
 close_all
 
 open wayland w-max 600 500 50
-wait_for 15 opened 1; sleep 0.7
+check "area: as janelas abriram (1)" "" wait_for 15 opened 1; sleep 0.7
 kill -USR1 "${pids[w-max]}"; sleep 0.7
 check "area: maximizada" "$(geometry w-max)" wait_for 3 clear_of_dock
 fold; wait_for 5 work_is "$full"; unfold; wait_for 5 work_is "$area"
@@ -100,7 +100,7 @@ for mode in tiling scroll; do
 	open wayland "w-$mode" 700 1000 50
 	open x11 "x-$mode" 700 1000 50
 	open wayland "w-outra-$mode" 700 1000 50
-	wait_for 15 opened 5; sleep 3
+	check "area: as janelas abriram (5)" "" wait_for 15 opened 5; sleep 3
 	check "area: $mode, a que cresce fica no lugar dela" "$(behind)" wait_for 5 clear_of_dock
 	fold; wait_for 5 work_is "$full"; sleep 1.5
 	unfold; wait_for 5 work_is "$area"

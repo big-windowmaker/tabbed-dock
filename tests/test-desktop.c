@@ -294,7 +294,11 @@ test_data_dirs(void)
 int
 main(int argc, char **argv)
 {
-    g_setenv("XDG_DATA_DIRS", "/nonexistent", TRUE); /* keep GIO defaults deterministic */
+    /* keep GIO defaults deterministic */
+    g_setenv("XDG_DATA_DIRS", "/nonexistent", TRUE);
+    g_setenv("XDG_DATA_HOME", "/nonexistent", TRUE);
+    g_setenv("XDG_CONFIG_DIRS", "/nonexistent", TRUE);
+    g_setenv("XDG_CONFIG_HOME", "/nonexistent", TRUE);
     g_test_init(&argc, &argv, NULL);
     tmpdir = g_dir_make_tmp("btd-desktop-XXXXXX", NULL);
     g_setenv("HOME", tmpdir, TRUE);

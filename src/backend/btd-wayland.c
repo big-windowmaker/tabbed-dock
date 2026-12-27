@@ -371,11 +371,13 @@ btd_wayland_window_on_monitor(BtdWindow *w, GdkMonitor *monitor)
     gdk_monitor_get_geometry(monitor, &here);
     for (int i = 0; i < gdk_display_get_n_monitors(display); i++) {
         GdkMonitor *m = gdk_display_get_monitor(display, i);
-        GdkRectangle geo;
+        GdkRectangle geo, both;
         gdk_monitor_get_geometry(m, &geo);
-        /* by place: a mirrored monitor has no dock of its own */
+        /* by place: of two monitors one inside the other, or mirrored, only
+         * one has a dock */
         if (g_ptr_array_find(tl->outputs, gdk_wayland_monitor_get_wl_output(m), NULL) &&
-            gdk_rectangle_intersect(&geo, &here, NULL))
+            gdk_rectangle_intersect(&geo, &here, &both) &&
+            (gdk_rectangle_equal(&both, &geo) || gdk_rectangle_equal(&both, &here)))
             return TRUE;
     }
     return FALSE;

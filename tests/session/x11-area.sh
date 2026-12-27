@@ -38,7 +38,7 @@ full=$(work_height)
 open alta 700 1000 50
 open baixo 500 830 50
 open maximizada 600 500 50
-wait_for 15 opened alta baixo maximizada; sleep 1
+check "x11 area: as janelas abriram (alta baixo maximizada)" "" wait_for 15 opened alta baixo maximizada; sleep 1
 kill -USR1 "${pids[maximizada]}"; sleep 0.5
 big-wm-tabbed-dock >>"$log" 2>&1 &
 wait_for 15 state; sleep 1.5
@@ -46,7 +46,7 @@ area=$(work_height)
 check "x11 area: o dock reserva a altura dele" "$full -> $area" test "$area" -lt "$full"
 check "x11 area: janelas abertas antes do dock" "$(behind)" wait_for 3 clear_of_dock
 open depois 700 1000 50
-wait_for 15 opened depois; sleep 1
+check "x11 area: as janelas abriram (depois)" "" wait_for 15 opened depois; sleep 1
 check "x11 area: janela aberta depois do dock" "$(behind)" wait_for 3 clear_of_dock
 fold
 check "x11 area: recolhido, a área volta" "$(work_height)" wait_for 5 work_is "$full"
@@ -61,17 +61,17 @@ check "x11 area: restaurada, volta ao tamanho dela" "$(cat "$WORK/size-maximizad
 close_all
 
 open cresce 500 400 50 1000 1
-wait_for 15 opened cresce; sleep 2
+check "x11 area: as janelas abriram (cresce)" "" wait_for 15 opened cresce; sleep 2
 check "x11 area: a que cresce sozinha para no dock" "$(cat "$WORK/size-cresce")" wait_for 3 clear_of_dock
 close_all
 open insiste 500 400 50 1000 1
-wait_for 15 opened insiste; sleep 3
+check "x11 area: as janelas abriram (insiste)" "" wait_for 15 opened insiste; sleep 3
 before=$(cat "$WORK/asked-insiste"); sleep 2; after=$(cat "$WORK/asked-insiste")
 check "x11 area: a que insiste no tamanho não vira um vaivém sem fim" "$before; $after" test "$before" = "$after"
 close_all
 
 open arrastada 600 500 50
-wait_for 15 opened arrastada; sleep 0.7
+check "x11 area: as janelas abriram (arrastada)" "" wait_for 15 opened arrastada; sleep 0.7
 read -r x y < <(xdotool getwindowgeometry "$(window arrastada)" | awk -F'[:, ]+' '/Position/ { print $3, $4 }')
 xdotool mousemove $((x + 300)) $((y - 10)) sleep 0.2 mousedown 1 sleep 0.1 mousemove_relative 0 40 sleep 0.1 mousemove $((x + 300)) 600 sleep 0.2 mouseup 1
 sleep 0.5

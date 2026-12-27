@@ -28,7 +28,7 @@ start_dock
 check "power: todos os monitores, um dock em cada" "${outs[*]}" wait_for 8 docks_on "${outs[@]}"
 pid=$(dock_pid)
 gnome-calculator >/dev/null 2>&1 &
-wait_for 15 state_has '^item .*Calculator.*windows=1'
+wait_for 15 state_has '^ *item .*Calculator.*windows=1'
 sleep 1
 # minimizada: os appicons ficam atrás das janelas
 big-wm-tabbed-dock --activate-item 3
