@@ -230,9 +230,10 @@ btd_dock_refresh(BtdDock *dock)
     btd_dock_relayout(dock); /* picks the monitor */
     update_groups(dock);
     btd_dock_relayout(dock);
-    /* gtk-layer-shell unmaps a window the compositor did not configure in one
-     * second, as when every monitor is off: GTK still calls it visible. */
-    if (dock->layer_shell && !gtk_widget_get_mapped(dock->window)) {
+    /* It started without a monitor; or gtk-layer-shell unmapped a window the
+     * compositor did not configure in one second, as when every monitor is
+     * off: GTK still calls it visible. */
+    if (!gtk_widget_get_mapped(dock->window)) {
         gtk_widget_hide(dock->window);
         btd_dock_show(dock);
     }
