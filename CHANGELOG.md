@@ -4,6 +4,12 @@ Formato livre, uma seção por versão; datas no fuso de Brasília. O pacote
 `big-wm-tabbed-dock` usa `epoch=1` desde 0.2.0 (antes, vinha no big-wm com
 versão por data).
 
+## Não lançada
+
+- Preferências em telas pequenas: o conteúdo rola, os textos quebram a linha e
+  Importar, Exportar, Redefinir e Fechar ficam sempre à vista. A janela cabe
+  entre o Dock e o Clip em 1024×768; antes pedia 1121 pixels de largura.
+
 ## 0.4.4 — 2026-12-25
 
 - Wayland: "Todos os monitores, cada um com as suas janelas" funciona. Cada
