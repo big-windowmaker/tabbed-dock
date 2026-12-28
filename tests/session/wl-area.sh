@@ -31,6 +31,7 @@ clear_of_dock() { [ -z "$(behind)" ]; }
 geometry() { wmake-zones windows -l | awk -F'\t' -v t="$1" '$5 == t { print $4 }'; }
 own_size() { cat "$WORK/size-$1" 2>/dev/null; }
 size_is() { [ "$(own_size "$1")" = "$2" ]; }
+fills_area() { [ "$(geometry "$1")" = "$(wmake-zones status | sed -n "s/^monitor=.*work=\([0-9x+-]*\).*/\1/p")" ]; }
 start_dock() { GDK_BACKEND=wayland big-wm-tabbed-dock >>"$log" 2>&1 & wait_for 15 state; }
 fold() { wlpointer 1600 900 move 14 792 sleep 200 click 1; }
 unfold() { wlpointer 1600 900 move 800 898 sleep 200 click 1; }
@@ -78,9 +79,9 @@ close_all
 open wayland w-max 600 500 50
 check "area: as janelas abriram (1)" "" wait_for 15 opened 1; sleep 0.7
 kill -USR1 "${pids[w-max]}"; sleep 0.7
-check "area: maximizada" "$(geometry w-max)" wait_for 3 clear_of_dock
+check "area: maximizada" "$(geometry w-max)" wait_for 3 fills_area w-max
 fold; wait_for 5 work_is "$full"; unfold; wait_for 5 work_is "$area"
-check "area: maximizada, dock recolhido e desdobrado" "$(geometry w-max)" wait_for 3 clear_of_dock
+check "area: maximizada, dock recolhido e desdobrado" "$(geometry w-max)" wait_for 3 fills_area w-max
 kill -USR1 "${pids[w-max]}"
 check "area: restaurada, volta ao tamanho dela" "$(own_size w-max)" wait_for 3 size_is w-max 600x500
 # pela barra de título, até o meio dela ficar no dock
