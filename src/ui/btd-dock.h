@@ -80,7 +80,7 @@ struct _BtdDock {
     int strip_y;          /* y of the strip inside the window when hidden */
     gboolean collapsing;  /* the arrow button asked to hide */
     guint hide_id;
-    GdkMonitor *monitor;
+    GdkMonitor *monitor;  /* owned: GDK drops a monitor that is unplugged */
 
     /* interaction */
     int hover_slot, press_slot;
@@ -133,8 +133,9 @@ extern gint64 btd_start_time;
 BtdDock *btd_dock_new(GtkApplication *app, const char *config_path);
 /* A dock pinned to one monitor (Monitor = all / all-independent). */
 BtdDock *btd_dock_new_for_monitor(GtkApplication *app, const char *config_path, int monitor, gboolean local_only);
-/* Picks the monitor again and regroups the windows (local_only changed). */
-void btd_dock_refresh_windows(BtdDock *dock);
+/* Picks the monitor again, regroups the windows and brings back a dock that
+ * lost its surface with its monitor. */
+void btd_dock_refresh(BtdDock *dock);
 void btd_dock_free(BtdDock *dock);
 void btd_dock_show(BtdDock *dock);
 void btd_dock_start_hidden(BtdDock *dock); /* fold at start when the preference asks */

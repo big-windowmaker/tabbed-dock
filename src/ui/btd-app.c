@@ -26,14 +26,25 @@ static BtdDock *the_dock;
 static GPtrArray *extra_docks;
 static char *opt_config;
 static GtkApplication *the_app;
+static guint sync_id;
 
 static void sync_docks(void);
 
 static gboolean
 sync_docks_idle(gpointer data)
 {
+    sync_id = 0;
     sync_docks();
     return G_SOURCE_REMOVE;
+}
+
+/* Monitors come and go in bursts (all of them, when the screen turns off):
+ * the docks follow once, after the last event already received. */
+static void
+queue_sync_docks(void)
+{
+    if (!sync_id)
+        sync_id = g_idle_add(sync_docks_idle, NULL);
 }
 
 /* Every dock edits the same configuration: after one saves, the others
@@ -49,7 +60,7 @@ on_dock_saved(BtdDock *dock, gpointer data)
             btd_dock_reload(e);
     }
     /* the monitor choice may have changed */
-    g_idle_add(sync_docks_idle, NULL);
+    queue_sync_docks();
 }
 
 /* The monitors that get a dock: a monitor with the same geometry as an
@@ -94,9 +105,12 @@ sync_docks_full(gboolean starting)
     gboolean all = btd_prefs_all_monitors(&the_dock->prefs, &independent);
     GArray *mons = dock_monitors();
     int n = (int)mons->len;
-    int first = n > 0 ? g_array_index(mons, int, 0) : 0;
+    if (n == 0) { /* every monitor is off: wait for the next one */
+        g_array_unref(mons);
+        return;
+    }
+    int first = g_array_index(mons, int, 0);
     guint want = all && n > 1 ? (guint)n - 1 : 0;
-    gboolean changed = the_dock->forced_monitor != (all ? first : -1) || the_dock->local_only != (all && independent);
     the_dock->forced_monitor = all ? first : -1;
     the_dock->local_only = all && independent;
     while (extra_docks->len > want) {
@@ -106,11 +120,9 @@ sync_docks_full(gboolean starting)
     for (guint i = 0; i < extra_docks->len; i++) {
         BtdDock *e = extra_docks->pdata[i];
         int mon = g_array_index(mons, int, i + 1);
-        if (e->local_only != the_dock->local_only || e->forced_monitor != mon) {
-            e->local_only = the_dock->local_only;
-            e->forced_monitor = mon;
-            btd_dock_refresh_windows(e);
-        }
+        e->local_only = the_dock->local_only;
+        e->forced_monitor = mon;
+        btd_dock_refresh(e);
     }
     while (extra_docks->len < want) {
         int mon = g_array_index(mons, int, extra_docks->len + 1);
@@ -122,8 +134,7 @@ sync_docks_full(gboolean starting)
         if (starting)
             btd_dock_start_hidden(e);
     }
-    if (changed)
-        btd_dock_refresh_windows(the_dock);
+    btd_dock_refresh(the_dock);
     g_array_unref(mons);
 }
 
@@ -133,10 +144,28 @@ sync_docks(void)
     sync_docks_full(FALSE);
 }
 
+#ifdef BTD_HAVE_WAYLAND
 static void
-on_monitors_changed(GdkDisplay *display, GdkMonitor *monitor, gpointer data)
+on_monitor_names_changed(void)
 {
-    g_idle_add(sync_docks_idle, NULL);
+    queue_sync_docks();
+    btd_control_sync();
+}
+#endif
+
+static void
+follow_monitors(void)
+{
+    GdkDisplay *display = gdk_display_get_default();
+    GdkScreen *screen = gdk_screen_get_default();
+    g_signal_connect(display, "monitor-added", G_CALLBACK(queue_sync_docks), NULL);
+    g_signal_connect(display, "monitor-removed", G_CALLBACK(queue_sync_docks), NULL);
+    /* resolution and scale */
+    g_signal_connect(screen, "size-changed", G_CALLBACK(queue_sync_docks), NULL);
+    g_signal_connect(screen, "monitors-changed", G_CALLBACK(queue_sync_docks), NULL);
+#ifdef BTD_HAVE_WAYLAND
+    btd_wayland_set_names_changed(on_monitor_names_changed);
+#endif
 }
 
 static gboolean
@@ -169,8 +198,10 @@ install_term_handlers(gpointer app)
 static gboolean
 on_hup(gpointer app)
 {
-    if (the_dock)
+    if (the_dock) {
         btd_dock_reload(the_dock);
+        on_dock_saved(the_dock, NULL);
+    }
     return G_SOURCE_CONTINUE;
 }
 
@@ -294,9 +325,7 @@ on_command_line(GApplication *app, GApplicationCommandLine *cl, gpointer data)
         the_dock->saved = on_dock_saved;
         btd_dock_show(the_dock);
         btd_control_attach(the_dock);
-        GdkDisplay *display = gdk_display_get_default();
-        g_signal_connect(display, "monitor-added", G_CALLBACK(on_monitors_changed), NULL);
-        g_signal_connect(display, "monitor-removed", G_CALLBACK(on_monitors_changed), NULL);
+        follow_monitors();
         /* opened only to show the preferences: the dock stays unfolded */
         gboolean fold = !prefs;
         if (fold)

@@ -4,6 +4,42 @@ Formato livre, uma seção por versão; datas no fuso de Brasília. O pacote
 `big-wm-tabbed-dock` usa `epoch=1` desde 0.2.0 (antes, vinha no big-wm com
 versão por data).
 
+## 0.4.4 — 2026-12-25
+
+- Wayland: "Todos os monitores, cada um com as suas janelas" funciona. Cada
+  dock mostra só as janelas do seu monitor, e a janela movida, redimensionada
+  ou que perdeu o monitor troca de dock na hora. Pede o wlmaker 0.8.r96-32,
+  que diz em que saída cada janela está; com um anterior, cada dock continua
+  mostrando todas.
+- `kill -HUP` aplica também a troca de monitor, como `--reload`.
+- Suíte de sessão nova, `wl-windows`, também com ASan e UBSan.
+- As janelas não ficam mais atrás do dock com o wlmaker 0.8.r96-33 e o
+  windowmaker 0.96.0.r130-30, que encaixam as já abertas quando ele aparece
+  ou se desdobra, e as que crescem sozinhas. Suítes novas, `wl-area` e
+  `x11-area`.
+- Sem um gerenciador de arquivos escolhido no sistema, a aba Geral de um dock
+  novo começa com o Big WM FileViewer.
+
+## 0.4.3 — 2026-12-25
+
+- Wayland: "Todos os monitores" volta a mostrar um dock em cada monitor
+  depois que todos eles se desligam (tela apagada por inatividade). O dock
+  do primeiro monitor perdia a janela enquanto não havia saída nenhuma e não
+  a refazia, nem escolhendo a opção de novo. Com um monitor só, o dock
+  sumia do mesmo jeito.
+- Os appicons (`big-wm-appicons`) voltam pelo mesmo caminho.
+- O dock não cai mais quando um monitor é religado depois que o dock dele
+  foi desfeito: o aviso do nome da saída chegava a um dock já liberado.
+- O dock não fecha mais ao abrir uma janela depois que um monitor foi
+  desligado, ou depois de trocar "Todos os monitores" por um só ("Error
+  reading events from display"). O rastreador de janelas do dock desfeito
+  era descartado sem avisar o compositor.
+- O nome de cada saída acompanha o monitor certo quando ele sai e volta;
+  antes, `Monitor=DP-2` podia escolher outra saída.
+- Monitores que saem e voltam juntos são tratados de uma vez só, e só o dock
+  cujo monitor mudou é refeito.
+- Suíte de sessão nova, `wl-power`, também com ASan e UBSan.
+
 ## 0.4.2 — 2026-12-16
 
 - X11 sem compositor: sumiu a faixa preta de 2 px acima das abas inativas

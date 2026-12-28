@@ -173,14 +173,15 @@ Em Preferências > Monitor (ou `Monitor=` no arquivo):
 - **Todos os monitores, cada um com as suas janelas** (`all-independent`):
   idem, mas a seção de aplicativos abertos e os indicadores de janela de
   cada dock mostram só as janelas cujo centro está naquele monitor. Mover
-  uma janela para outro monitor atualiza os dois docks (o Window Maker
-  avisa a nova posição com um ConfigureNotify; nada é consultado
-  periodicamente). No Wayland a posição das janelas não é conhecida: cada
-  dock mostra todas.
+  uma janela para outro monitor atualiza os dois docks (o Window Maker avisa
+  a nova posição com um ConfigureNotify; o wlmaker, a partir do 0.8.r96-32,
+  diz em que saída ela está; nada é consultado periodicamente). Num
+  compositor Wayland que não diz a saída das janelas, cada dock mostra todas.
 
 Monitores com a mesma geometria (saídas espelhadas pelo hardware) ou um
 monitor virtual que contém os outros recebem um só dock. Monitor ligado ou
-desligado: os docks são refeitos. Os atalhos globais (Super+Alt+1…9) ficam com
+desligado: cada monitor que resta ou volta fica com o seu dock, mesmo depois
+de todos terem se apagado. Os atalhos globais (Super+Alt+1…9) ficam com
 o dock do primeiro monitor. "Largura total" (`Alignment=fill`) vale em
 cada monitor.
 

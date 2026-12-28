@@ -22,4 +22,22 @@ sed -i 's/^Monitor=.*/Monitor=7/' "$cfg"
 big-wm-tabbed-dock >>"$WORK/dock-x11m.log" 2>&1 & wait_for 10 state; sleep 1
 read -r dx _ dw _ < <(dock_box)
 check "x11 multi: monitor inexistente -> principal (nunca fora da tela)" "x=$dx" test $((dx + dw)) -le "$half"
+big-wm-tabbed-dock --quit; sleep 0.5
+sed -i 's/^Monitor=.*/Monitor=all-independent/' "$cfg"
+big-wm-tabbed-dock >>"$WORK/dock-x11m.log" 2>&1 & wait_for 10 state
+xterm >/dev/null 2>&1 &
+wait_for 10 xdotool search --onlyvisible --class xterm
+window=$(xdotool search --onlyvisible --class xterm | head -n1)
+# janelas do xterm em cada dock, da esquerda para a direita: "1 0"
+per_dock() {
+	state | awk -v half="$half" '
+		/^monitor=/ { m = $2 + 0 >= half }
+		/^  item 1 app xterm/ { sub(/.*windows=/, ""); n[m] = $0 }
+		END { print n[0] + 0, n[1] + 0 }'
+}
+docks_show() { [ "$(per_dock)" = "$1" ]; }
+xdotool windowmove "$window" 100 100
+check "x11 multi: cada um com as suas janelas, no 1º monitor" "1 0" wait_for 8 docks_show "1 0"
+xdotool windowmove "$window" $((half + 100)) 100
+check "x11 multi: cada um com as suas janelas, movida para o 2º" "0 1" wait_for 8 docks_show "0 1"
 big-wm-tabbed-dock --quit

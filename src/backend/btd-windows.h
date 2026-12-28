@@ -122,8 +122,13 @@ void btd_x11_set_wm_dock_func(BtdWmDockFunc func, gpointer data);
 BtdWindowTracker *btd_wayland_tracker_new(GdkDisplay *display);
 /* Connector name of a monitor (xdg-output); NULL until known. */
 const char *btd_wayland_monitor_name(GdkMonitor *monitor);
-void btd_wayland_set_names_changed(void (*func)(gpointer), gpointer data);
+/* TRUE too when the compositor does not tell where the windows are. */
+gboolean btd_wayland_window_on_monitor(BtdWindow *w, GdkMonitor *monitor);
+void btd_wayland_set_names_changed(void (*func)(void));
 #endif
+/* Whether the window (its centre, on X11) is on the monitor, for the
+ * per-monitor docks; TRUE when that is not known. */
+gboolean btd_window_on_monitor(BtdWindow *w, GdkMonitor *monitor);
 /* Stable monitor name: RandR output on X11, xdg-output name on Wayland. */
 const char *btd_monitor_name(GdkMonitor *monitor);
 

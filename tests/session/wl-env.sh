@@ -2,7 +2,8 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 # Ambiente Wayland de teste: wlmaker headless (pixman). Por run-in.sh:
 # wl-env.sh <comando> [args]; OUTPUTS=2 para duas saídas, WALLPAPER=1 para o
-# papel de parede (os testes comparam pixels com o fundo liso).
+# papel de parede (os testes comparam pixels com o fundo liso), XWAYLAND=1 para
+# os programas do X11.
 . "$BTD_TESTS/common-env.sh" wl wlmaker big-wm-firstrun grim wlr-randr magick wayland-scanner gcc dbus-run-session kwrite
 export XDG_CURRENT_DESKTOP=wlmaker XDG_SESSION_DESKTOP=wlmaker XDG_SESSION_TYPE=wayland GSK_RENDERER=cairo
 xml=$BTD_SRC/protocols/wlr-virtual-pointer-unstable-v1.xml
@@ -15,7 +16,9 @@ if [ ! -x "$WORK/bin/wlpointer" ] || [ "$BTD_SRC/tests/tools/wlpointer.c" -nt "$
 fi
 big-wm-firstrun wayland >/dev/null 2>&1
 export WLR_BACKENDS=headless WLR_RENDERER=pixman WLR_HEADLESS_OUTPUTS=${OUTPUTS:-1} WLR_LIBINPUT_NO_DEVICES=1
-wlmaker --root_menu_file="$XDG_CONFIG_HOME/wlmaker/RootMenu.plist" >"$WORK/wlmaker.log" 2>&1 &
+xwl=()
+if [ "${XWAYLAND:-0}" = 1 ]; then xwl=(--start_xwayland); fi
+wlmaker "${xwl[@]}" --root_menu_file="$XDG_CONFIG_HOME/wlmaker/RootMenu.plist" >"$WORK/wlmaker.log" 2>&1 &
 for _ in $(seq 100); do
 	s=$(find "$XDG_RUNTIME_DIR" -maxdepth 1 -name 'wayland-[0-9]*' ! -name '*.lock' -printf '%f\n' | head -n1)
 	[ -n "$s" ] && break
@@ -26,6 +29,14 @@ if [ -z "$s" ]; then
 	exit 1
 fi
 export WAYLAND_DISPLAY=$s
+if [ "${XWAYLAND:-0}" = 1 ]; then
+	for _ in $(seq 50); do
+		x=$(find /tmp/.X11-unix -name 'X*' -printf '%f\n' | head -n1)
+		[ -n "$x" ] && break
+		sleep 0.2
+	done
+	export DISPLAY=:${x#X}
+fi
 sleep 1
 W=${W:-1600} H=${H:-900}
 for o in $(wlr-randr | awk '/^[A-Z]/{print $1}'); do wlr-randr --output "$o" --custom-mode "${W}x${H}" >/dev/null 2>&1; done

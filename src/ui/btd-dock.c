@@ -225,11 +225,18 @@ btd_dock_reload(BtdDock *dock)
 }
 
 void
-btd_dock_refresh_windows(BtdDock *dock)
+btd_dock_refresh(BtdDock *dock)
 {
     btd_dock_relayout(dock); /* picks the monitor */
     update_groups(dock);
     btd_dock_relayout(dock);
+    /* It started without a monitor; or gtk-layer-shell unmapped a window the
+     * compositor did not configure in one second, as when every monitor is
+     * off: GTK still calls it visible. */
+    if (!gtk_widget_get_mapped(dock->window)) {
+        gtk_widget_hide(dock->window);
+        btd_dock_show(dock);
+    }
 }
 
 void
@@ -269,15 +276,8 @@ update_groups(BtdDock *dock)
         /* our own dialogs (Wayland has no pid to filter them by) */
         if (w->app_id && (g_strcmp0(w->app_id, own_id) == 0 || g_strcmp0(w->app_id, g_get_prgname()) == 0))
             continue;
-        /* independent docks: only the windows whose centre is on this
-         * monitor (unknown position, as on Wayland: shown everywhere) */
-        if (dock->local_only && dock->monitor && w->has_geometry) {
-            GdkRectangle geo;
-            gdk_monitor_get_geometry(dock->monitor, &geo);
-            int cx = w->x + w->width / 2, cy = w->y + w->height / 2;
-            if (cx < geo.x || cy < geo.y || cx >= geo.x + geo.width || cy >= geo.y + geo.height)
-                continue;
-        }
+        if (dock->local_only && dock->monitor && !btd_window_on_monitor(w, dock->monitor))
+            continue;
         if (!w->resolved) {
             BtdWindowKeys k = { .app_id = w->app_id, .wm_class = w->wm_class, .wm_instance = w->wm_instance,
                                 .launched_desktop_file = w->launched_desktop_file, .exe = w->exe };
@@ -824,7 +824,7 @@ btd_dock_relayout(BtdDock *dock)
     int trash_w = dock->cell_w + SEP_W;
     int width = MAX(content_end + trash_w + PAD + 2, stubs_w + (int)n_tabs * natural_tab);
     width = MAX(width, 3 * dock->cell_w);
-    dock->monitor = choose_monitor(dock);
+    g_set_object(&dock->monitor, choose_monitor(dock));
     if (dock->monitor) {
         GdkRectangle geo;
         gdk_monitor_get_geometry(dock->monitor, &geo);
@@ -1110,29 +1110,6 @@ position_window(BtdDock *dock)
     x11_set_struts(dock, x, y);
 #endif
     update_shape(dock);
-}
-
-static void
-on_monitors_changed(GdkDisplay *display, GdkMonitor *monitor, gpointer data)
-{
-    BtdDock *dock = data;
-    btd_monitor_name(monitor); /* request the connector name of a new output */
-#ifdef BTD_HAVE_WAYLAND
-    if (dock->layer_shell && gtk_widget_get_mapped(dock->window)) {
-        /* the layer surface may have been closed with its output: map it
-         * again on the monitor chosen now */
-        gtk_widget_hide(dock->window);
-        btd_dock_relayout(dock);
-        gtk_widget_show(dock->window);
-    }
-#endif
-    btd_dock_relayout(dock);
-}
-
-static void
-on_screen_changed(GdkScreen *screen, gpointer data)
-{
-    btd_dock_relayout(data);
 }
 
 /* ---- autohide ------------------------------------------------------------- */
@@ -2270,10 +2247,6 @@ dock_new(GtkApplication *app, const char *config_path, int monitor, gboolean loc
     g_signal_connect(screen, "composited-changed", G_CALLBACK(on_composited_changed), dock);
     g_signal_connect(dock->area, "size-allocate", G_CALLBACK(on_size_allocate), dock);
     g_signal_connect(dock->window, "notify::scale-factor", G_CALLBACK(on_scale_changed), dock);
-    g_signal_connect(display, "monitor-added", G_CALLBACK(on_monitors_changed), dock);
-    g_signal_connect(display, "monitor-removed", G_CALLBACK(on_monitors_changed), dock);
-    g_signal_connect(screen, "size-changed", G_CALLBACK(on_screen_changed), dock);
-    g_signal_connect(screen, "monitors-changed", G_CALLBACK(on_screen_changed), dock);
     btd_dock_dnd_init(dock);
 
     dock->tracker = btd_window_tracker_new(display);
@@ -2281,13 +2254,6 @@ dock_new(GtkApplication *app, const char *config_path, int monitor, gboolean loc
     if (GDK_IS_X11_DISPLAY(display) && !dock->secondary && !wm_dock_owner) {
         wm_dock_owner = dock;
         btd_x11_set_wm_dock_func(on_wm_dock_changed, dock);
-    }
-#endif
-#ifdef BTD_HAVE_WAYLAND
-    if (dock->wayland) {
-        btd_wayland_set_names_changed((void (*)(gpointer))btd_dock_relayout, dock);
-        for (int i = 0; i < gdk_display_get_n_monitors(display); i++)
-            btd_monitor_name(gdk_display_get_monitor(display, i)); /* request names */
     }
 #endif
     btd_window_tracker_set_changed_func(dock->tracker, on_windows_changed, dock);
@@ -2302,7 +2268,10 @@ dock_new(GtkApplication *app, const char *config_path, int monitor, gboolean loc
 void
 btd_dock_show(BtdDock *dock)
 {
-    gtk_widget_show_all(dock->window);
+    /* GTK exits when it maps a window with no monitor: the dock appears
+     * with the next one (btd_dock_refresh) */
+    if (gdk_display_get_n_monitors(gtk_widget_get_display(dock->window)) > 0)
+        gtk_widget_show_all(dock->window);
     btd_dock_relayout(dock);
 }
 
@@ -2384,5 +2353,6 @@ btd_dock_free(BtdDock *dock)
     g_free(dock->idrag_app);
     g_free(dock->config_path);
     g_free(dock->launch_preload);
+    g_clear_object(&dock->monitor);
     g_free(dock);
 }

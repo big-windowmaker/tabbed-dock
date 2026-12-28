@@ -4,8 +4,9 @@
 
 #include <gio/gio.h>
 
-static const char *files_ids[] = { "thunar.desktop", "org.xfce.Thunar.desktop", "org.gnome.Nautilus.desktop",
-                                   "pcmanfm.desktop", "nemo.desktop", "org.kde.dolphin.desktop", "caja.desktop", NULL };
+static const char *files_ids[] = { "big-wm-fileviewer.desktop", "thunar.desktop", "org.xfce.Thunar.desktop",
+                                   "org.gnome.Nautilus.desktop", "pcmanfm.desktop", "nemo.desktop",
+                                   "org.kde.dolphin.desktop", "caja.desktop", NULL };
 static const char *terminal_ids[] = { "org.communitybig.ashyterm.desktop", "xfce4-terminal.desktop",
                                       "org.gnome.Console.desktop", "org.gnome.Terminal.desktop",
                                       "org.kde.konsole.desktop", "xterm.desktop", NULL };

@@ -31,6 +31,7 @@ setup_fixtures(void)
                   "DBusActivatable=true\n");
     write_desktop(sys_data, "xterm.desktop", "Name=XTerm\nExec=xterm-not-installed\n");
     write_desktop(sys_data, "thunar.desktop", "Name=Thunar\nExec=sh %F\nStartupWMClass=Thunar\n");
+    write_desktop(sys_data, "big-wm-fileviewer.desktop", "Name=Big WM FileViewer\nExec=sh %F\n");
     write_desktop(sys_data, "thunar-settings.desktop", "Name=Thunar prefs\nExec=thunar --settings\nNoDisplay=true\n");
     write_desktop(sys_data, "code.desktop", "Name=Code\nExec=/usr/bin/env FOO=1 code --new-window %F\n");
     write_desktop(sys_data, "wrapped.desktop", "Name=Wrapped\nExec=sh -c 'echo hi'\n");
@@ -182,14 +183,14 @@ test_defaults(void)
     btd_defaults_apply(m, idx);
     g_assert_cmpuint(btd_model_n_tabs(m), ==, 4);
     BtdTab *g = btd_model_find_tab(m, "general", NULL);
-    /* only installed apps: thunar and the calculator, not xterm */
-    gboolean has_thunar = FALSE, has_xterm = FALSE;
+    /* only installed apps: the file viewer, before the other file managers, and the calculator, not xterm */
+    gboolean has_files = FALSE, has_xterm = FALSE;
     for (guint i = 0; i < g->items->len; i++) {
         BtdItem *it = g->items->pdata[i];
-        has_thunar |= g_strcmp0(it->target, "thunar.desktop") == 0;
+        has_files |= g_strcmp0(it->target, "big-wm-fileviewer.desktop") == 0;
         has_xterm |= g_strcmp0(it->target, "xterm.desktop") == 0;
     }
-    g_assert_true(has_thunar);
+    g_assert_true(has_files);
     g_assert_false(has_xterm);
     g_assert_cmpuint(btd_model_find_tab(m, "temporary", NULL)->items->len, ==, 0);
     BtdTab *docs = btd_model_find_tab(m, "documents", NULL);
@@ -237,7 +238,7 @@ test_live_installer(void)
     g_assert_true(btd_defaults_is_live());
     btd_defaults_apply(m, idx);
     g_assert_cmpstr(first_general(m), ==, BTD_LIVE_INSTALLER_ID);
-    g_assert_true(general_has(m, "thunar.desktop"));
+    g_assert_true(general_has(m, "big-wm-fileviewer.desktop"));
     g_assert_cmpstr(btd_desktop_index_lookup(idx, BTD_LIVE_INSTALLER_ID)->name, ==, "Install System");
     /* "restore this tab" too */
     btd_defaults_fill_tab(m, idx, BTD_TAB_GENERAL);
@@ -293,7 +294,11 @@ test_data_dirs(void)
 int
 main(int argc, char **argv)
 {
-    g_setenv("XDG_DATA_DIRS", "/nonexistent", TRUE); /* keep GIO defaults deterministic */
+    /* keep GIO defaults deterministic */
+    g_setenv("XDG_DATA_DIRS", "/nonexistent", TRUE);
+    g_setenv("XDG_DATA_HOME", "/nonexistent", TRUE);
+    g_setenv("XDG_CONFIG_DIRS", "/nonexistent", TRUE);
+    g_setenv("XDG_CONFIG_HOME", "/nonexistent", TRUE);
     g_test_init(&argc, &argv, NULL);
     tmpdir = g_dir_make_tmp("btd-desktop-XXXXXX", NULL);
     g_setenv("HOME", tmpdir, TRUE);
