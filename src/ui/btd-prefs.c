@@ -106,20 +106,45 @@ frame(const char *title, GtkWidget **grid_out)
     return f;
 }
 
+/* The longest choice does not set the minimum width of the window. */
+static GtkWidget *
+combo_new(void)
+{
+    GtkWidget *c = gtk_combo_box_text_new();
+    GList *cells = gtk_cell_layout_get_cells(GTK_CELL_LAYOUT(c));
+    for (GList *i = cells; i; i = i->next)
+        g_object_set(i->data, "ellipsize", PANGO_ELLIPSIZE_END, NULL);
+    g_list_free(cells);
+    return c;
+}
+
 static GtkWidget *
 combo(Prefs *p, const char *const *labels)
 {
-    GtkWidget *c = gtk_combo_box_text_new();
+    GtkWidget *c = combo_new();
     for (int i = 0; labels[i]; i++)
         gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(c), labels[i]);
     g_signal_connect_swapped(c, "changed", G_CALLBACK(prefs_from_widgets), p);
     return c;
 }
 
+/* A long label wraps, so the two columns fit a 1024 pixel wide screen beside
+ * the Dock and the Clip. */
+static GtkWidget *
+check_button(const char *label)
+{
+    GtkWidget *c = gtk_check_button_new_with_mnemonic(label);
+    GtkLabel *l = GTK_LABEL(gtk_bin_get_child(GTK_BIN(c)));
+    gtk_label_set_line_wrap(l, TRUE);
+    gtk_label_set_max_width_chars(l, 42);
+    gtk_label_set_xalign(l, 0);
+    return c;
+}
+
 static GtkWidget *
 check(Prefs *p, const char *label)
 {
-    GtkWidget *c = gtk_check_button_new_with_mnemonic(label);
+    GtkWidget *c = check_button(label);
     g_signal_connect_swapped(c, "toggled", G_CALLBACK(prefs_from_widgets), p);
     return c;
 }
@@ -289,7 +314,7 @@ btd_prefs_dialog_new(BtdDock *dock)
     gtk_window_set_title(GTK_WINDOW(d), _("Tabbed Dock Preferences"));
     const char *icon = btd_prefs_icon_name();
     gtk_window_set_icon_name(GTK_WINDOW(d), icon);
-    gtk_window_set_resizable(GTK_WINDOW(d), FALSE);
+    gtk_window_set_default_size(GTK_WINDOW(d), 880, 640);
     g_object_set_data_full(G_OBJECT(d), "prefs", p, g_free);
     gtk_dialog_add_button(GTK_DIALOG(d), _("_Import…"), 1);
     gtk_dialog_add_button(GTK_DIALOG(d), _("_Export…"), 2);
@@ -302,7 +327,11 @@ btd_prefs_dialog_new(BtdDock *dock)
     gtk_grid_set_row_spacing(GTK_GRID(outer), 10);
     gtk_grid_set_column_spacing(GTK_GRID(outer), 10);
     gtk_container_set_border_width(GTK_CONTAINER(outer), 10);
-    gtk_container_add(GTK_CONTAINER(content), outer);
+    GtkWidget *scrolled = gtk_scrolled_window_new(NULL, NULL);
+    gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(scrolled), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
+    gtk_scrolled_window_set_propagate_natural_height(GTK_SCROLLED_WINDOW(scrolled), TRUE);
+    gtk_container_add(GTK_CONTAINER(scrolled), outer);
+    gtk_box_pack_start(GTK_BOX(content), scrolled, TRUE, TRUE, 0);
 
     /* WPrefs-like header: the dock's icon and its name */
     GtkWidget *header = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 10);
@@ -322,7 +351,7 @@ btd_prefs_dialog_new(BtdDock *dock)
     const char *aligns[] = { _("Centre"), _("Left"), _("Right"), _("Full width"), NULL };
     p->edge = combo(p, edges);
     p->align = combo(p, aligns);
-    p->monitor = gtk_combo_box_text_new();
+    p->monitor = combo_new();
     g_signal_connect_swapped(p->monitor, "changed", G_CALLBACK(prefs_from_widgets), p);
     row(g, 0, _("_Edge:"), p->edge);
     row(g, 1, _("_Alignment:"), p->align);
@@ -365,14 +394,14 @@ btd_prefs_dialog_new(BtdDock *dock)
                          _("<small>On Wayland, bind <tt>big-wm-tabbed-dock --tab next</tt> (or prev, 1…9) to keys in "
                            "the compositor configuration.</small>"));
     gtk_label_set_line_wrap(GTK_LABEL(note), TRUE);
-    gtk_label_set_max_width_chars(GTK_LABEL(note), 50);
+    gtk_label_set_max_width_chars(GTK_LABEL(note), 42);
     gtk_label_set_xalign(GTK_LABEL(note), 0);
     gtk_grid_attach(GTK_GRID(g), note, 0, 2, 1, 1);
     gtk_grid_attach(GTK_GRID(outer), f, 0, 2, 1, 1);
 
     f = frame(_("Startup"), &g);
-    p->autostart_tabbed = gtk_check_button_new_with_mnemonic(_("_Start the Tabbed Dock automatically"));
-    p->autostart_classic = gtk_check_button_new_with_mnemonic(_("Start the _classic Dock (Window Maker, wlmaker)"));
+    p->autostart_tabbed = check_button(_("_Start the Tabbed Dock automatically"));
+    p->autostart_classic = check_button(_("Start the _classic Dock (Window Maker, wlmaker)"));
     p->start_hidden = check(p, _("Start _hidden (folded to the strip)"));
     BtdCoexistPaths paths;
     btd_coexist_paths_init(&paths);
