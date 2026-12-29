@@ -4,7 +4,7 @@ Formato livre, uma seção por versão; datas no fuso de Brasília. O pacote
 `big-wm-tabbed-dock` usa `epoch=1` desde 0.2.0 (antes, vinha no big-wm com
 versão por data).
 
-## Não lançada
+## 0.4.5 — 2026-12-29
 
 - Preferências em telas pequenas: o conteúdo rola, os textos quebram a linha e
   Importar, Exportar, Redefinir e Fechar ficam sempre à vista. A janela cabe
